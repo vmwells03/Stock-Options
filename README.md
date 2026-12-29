@@ -1,6 +1,6 @@
 # Covered call check
 
-A one-page website. Type a stock ticker to see option liquidity, implied volatility, price trend, beta, red flags and calls you could sell, with a verdict on whether the stock suits covered calls.
+A one-page website. Type a company name or stock ticker to see option liquidity, implied volatility, price trend, beta, red flags and calls you could sell, with a verdict on whether the stock suits covered calls.
 
 ## Use it
 
