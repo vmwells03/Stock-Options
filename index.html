@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Covered call check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#575b63,#a3b3aa);--line:light-dark(#d9dcdf,#26382e);--soft:light-dark(#f3f5f4,#102118);
+--price:light-dark(#0b0b10,#eef5f1);--m50:light-dark(#2a78d6,#5a9ff0);--m200:light-dark(#c2560c,#ee8a45);--good:#00a862;--mid:#f2b705;--bad:#ef6a5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:20px}h2{font-size:26px;margin-bottom:6px}p{margin:0 0 10px;max-width:70ch}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,4vw)}section{padding:34px 0;border-top:1px solid var(--line)}
+header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding-top:14px;padding-bottom:14px}
+select{max-width:100%}.kf{flex-wrap:wrap}.kf input{flex:1 1 200px}form{display:flex;gap:8px;flex:1 1 280px;max-width:460px}
+input,button,select{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);padding:0 14px}
+input{flex:1;width:100%}#t{text-transform:uppercase}button{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;cursor:pointer;flex:none}
+button.q{flex:0 1 auto;background:none;color:var(--ink);border-color:var(--mute);font-weight:500}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--m50);outline-offset:2px}a{color:inherit}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+#keybox ol{margin:0 0 12px;padding-left:22px;max-width:70ch}.kf{max-width:720px}#keybox{flex-basis:100%}#keybox[open]{padding-bottom:8px}
+#band{background:var(--soft);transition:background .2s}#band.good{background:var(--good)}#band.mid{background:var(--mid)}#band.bad{background:var(--bad)}
+#band.good,#band.mid,#band.bad{color:#0b0b10}#band .w{padding-top:34px;padding-bottom:30px}
+#band .big{font-size:clamp(34px,6vw,60px);margin:6px 0 12px}#band p{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:26px;border-top:1.5px solid currentColor;padding-top:16px}
+.stats b{display:block;font:500 28px/1.15 "Space Grotesk",sans-serif}.stats small,small{font-size:14px}.stats span{display:block;font-weight:600}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+ul.f{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 34px}
+.f b{display:block}.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px;color:#0b0b10;margin-bottom:4px}
+.tag.bad{background:var(--bad)}.tag.mid{background:var(--mid)}.tag.note{background:#cfd8d3}.tag.good{background:var(--good)}
+.mute{color:var(--mute)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px 10px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mute);font-size:14px;vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+tr.pick td{background:var(--soft);font-weight:600}tr.pick td:first-child{padding-left:8px}
+svg{display:block;width:100%;height:280px;touch-action:pan-y}svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+.tip{min-height:24px;font-size:14px;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}[hidden]{display:none!important}
+td button{min-height:36px}
+</style></head><body>
+<header><div class="w"><h1>Covered call check</h1>
+<form id="f"><input id="t" aria-label="Stock ticker" placeholder="Ticker, e.g. AAPL" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button id="go">Check</button></form>
+<details id="keybox"><summary id="keysum">Add your free data key</summary>
+<p>Apple works as an example without a key. For every other stock, choose one free data service and save its key.</p>
+<div class="row"><label for="src">Data service</label><select id="src"><option value="md">MarketData.app, prices from the last close</option><option value="alp">Alpaca, fresher prices</option></select></div>
+<div id="pmd"><ol><li>Make a free account at <a href="https://www.marketdata.app/" target="_blank" rel="noopener">marketdata.app</a>.</li><li>Open <a href="https://www.marketdata.app/dashboard/" target="_blank" rel="noopener">your dashboard</a>, find Generate New Token, click Generate Token, then Copy. It is shown only once.</li><li>Paste it here. The free plan allows about 25 stock checks a day.</li></ol>
+<form id="mf" class="kf"><input id="mk" type="password" aria-label="MarketData.app API token" placeholder="API token" autocomplete="off"><button>Save token</button><button type="button" class="q" id="mx">Forget</button></form></div>
+<div id="palp"><ol><li>Make a free account at <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">alpaca.markets</a>. You only need its paper trading side, which uses pretend money.</li>
+<li>Switch to the paper account, find API Keys, and generate a key. You get an Endpoint, a Key and a Secret. Ignore the Endpoint.</li>
+<li>Paste the Key in the first box and the Secret in the second. The secret is shown only once, so copy it before you close that page.</li></ol>
+<form id="kf" class="kf"><input id="k" type="password" aria-label="Alpaca paper API key ID" placeholder="Key ID" autocomplete="off"><input id="ks" type="password" aria-label="Alpaca paper API secret key" placeholder="Secret key" autocomplete="off"><button>Save keys</button><button type="button" class="q" id="kx">Forget</button></form><p id="kerr" role="alert" style="font-weight:600;margin-top:8px"></p></div>
+<p class="mute" style="margin-top:8px"><small>Keys are saved only in this browser and sent only to the service they belong to. Do not paste them into a chat.</small></p></details></div></header>
+<main>
+<div id="band" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
+<div class="w" id="out" hidden>
+<section><h2>Red flags</h2><ul class="f" id="flags"></ul>
+<div id="news" style="margin-top:24px" hidden><b>Latest headlines</b><ul id="nl" style="margin:6px 0 0;padding-left:20px"></ul></div><div style="margin-top:24px"><b>Check these yourself before you trade.</b> <span class="mute">This page cannot see the earnings date or the company's debt and profit figures.</span><div class="row" id="links"></div></div></section>
+<section><h2>Calls you could sell</h2><p class="mute">Per 100 shares, using the bid price, which is what a buyer was offering. Check the live price at Fidelity before you place an order.</p>
+<div class="row"><label for="ex">Expiration</label><select id="ex"></select></div><div class="scroll"><table id="calls"></table></div>
+<p class="mute" style="margin-top:12px"><small>Chance of being called is the option's delta, a rough market estimate. Annualized assumes you could repeat the same trade all year, which you may not be able to.</small></p></section>
+<section class="two"><div><h2>Price trend, past year</h2><p id="trendtxt"></p><div class="key"><span><i style="background:var(--price)"></i>Price</span><span><i style="background:var(--m50)"></i>50-day average</span><span><i style="background:var(--m200)"></i>200-day average</span></div><svg id="pc" role="img" aria-label="Price with 50-day and 200-day averages"></svg><div class="tip mute" id="pt">Hover or tap the chart for values.</div></div>
+<div><h2>Implied volatility</h2><p id="ivtxt"></p><div class="row"><button class="q" id="ivb">Compare with the past year</button></div><svg id="ic" role="img" aria-label="Implied volatility by expiration"></svg><div class="tip mute" id="it"></div></div></section>
+</div>
+<div class="w"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
+<section><details><summary>How the verdict works</summary>
+<p>These cutoffs are common rules of thumb, not proven limits. They are a starting point for your own judgment.</p>
+<p><b>Poor fit</b> means at least one serious flag. <b>Mixed</b> means three or more watch items. Otherwise it is a <b>good fit</b>.</p>
+<p><b>Liquidity</b> looks at calls 20 to 60 days out with a delta of 0.15 to 0.45. Good is a typical bid-ask gap of 8% or less with 2,000 or more open contracts. Weak is a gap above 20% or fewer than 200 open contracts.</p>
+<p><b>Implied volatility</b> is the 30-day at-the-money level. Above 60% is a watch item and above 80% is serious. It is also a watch item when it sits well below how much the stock has really moved, or when the balanced call pays under 0.5% a month.</p>
+<p><b>Trend</b> is serious when the price is under its 200-day average and the 50-day is under the 200-day. A fall of 35% from the year's high is also serious, and 20% is a watch item.</p>
+<p><b>Beta</b> compares daily moves with SPY over the past year. Above 1.8 is a watch item.</p>
+<p><b>Event pricing</b> means options jump in price between two expirations. That is often earnings, but the page infers it and does not know the date. <b>Dividend dates</b> are estimated from past payments.</p></details>
+<p class="mute" style="margin-top:14px"><small>With MarketData.app's free plan, all prices are from the last finished trading day. With Alpaca's free plan: stock trades from the IEX exchange, daily history from all exchanges, option prices from an indicative feed that estimates the real quotes, and open contracts from the prior day. The Apple example uses MarketData.app. Check live prices with your broker. For personal research only. This is not financial advice.</small></p></section></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),API='https://api.marketdata.app/v1',DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ccc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ccc-'+k,JSON.stringify(v))}catch{}}};
+const etf=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),iso=t=>etf.format(new Date(t*1000));
+const nice=(d,y)=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})});
+const shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slice(0,10);
+const usd=(n,d=2)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(n,d=0)=>(n*100).toFixed(d)+'%',num=n=>Math.round(n).toLocaleString('en-US');
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+let keys=store.get('alpaca',null),tok=store.get('mdtoken',''),src=store.get('src',keys?'alp':'md'),run=0,cur=null;
+
+async function api(path){
+  let r,j;
+  try{r=await fetch(API+path,tok?{headers:{Authorization:'Bearer '+tok}}:{})}
+  catch{throw Error('Could not reach the data service. Check your internet connection, and make sure this file is open in a normal browser such as Chrome, Edge or Safari, not a preview.')}
+  try{j=await r.json()}catch{throw Error('The data service sent an unreadable reply (code '+r.status+'). Try again in a minute.')}
+  if(j.s==='ok'||j.s==='no_data')return j;
+  const m=j.errmsg||'';if(r.status>=500)throw Error('MarketData.app is having a problem on its side (code '+r.status+'). Your token is probably fine. Try again in a few minutes.');
+  if(r.status===401)throw Object.assign(Error(tok?'MarketData.app did not accept your token. Copy it again from your account there and paste it above.':'This stock needs your free data key. Add it above.'),{key:1});
+  if(r.status===429)throw Error('MarketData.app says you have reached a limit. Free credits reset at 9:30 AM Eastern.');
+  throw Object.assign(Error('MarketData.app said: '+(m||'error '+r.status)),{latest:(m.match(/latest available is (\d{4}-\d\d-\d\d)/)||[])[1]});
+}
+const candles=(s,x='')=>{const n=iso(Date.now()/1000);return api(`/stocks/candles/D/${encodeURIComponent(s)}/?from=${shift(n,-363)}&to=${n}${x}`)};
+async function chain(s,d,q){const go=x=>api(`/options/chain/${encodeURIComponent(s)}/?date=${x}&${q}`);
+  try{return await go(d)}catch(e){if(e.latest&&e.latest!==d)return go(e.latest);throw e}}
+const rows=j=>j.s!=='ok'?[]:j.strike.map((k,i)=>({k,call:j.side[i]==='call',exp:iso(j.expiration[i]),dte:j.dte[i],bid:j.bid[i]||0,ask:j.ask[i]||0,iv:j.iv[i],delta:j.delta[i],oi:j.openInterest[i]||0,vol:j.volume[i]||0,spot:j.underlyingPrice[i],on:iso(j.updated[i])}));
+
+// Each source returns {cj, rj, spy, rows, live}. To add another data service, write one more function like these.
+async function mdSource(sym){
+  const cj=await candles(sym);if(cj.s!=='ok')return{cj};
+  const date=iso(cj.t.at(-1)),sp=store.get('spy',null);
+  const spy=!tok?null:sym==='SPY'?cj:sp?.date===date?sp.j:candles('SPY').then(j=>{if(j.s!=='ok')return null;const x={t:j.t,c:j.c};store.set('spy',{date:iso(j.t.at(-1)),j:x});return x}).catch(()=>null);
+  const[rj,ch,sj]=await Promise.all([candles(sym,'&adjustdividends=false').catch(()=>null),chain(sym,date,'dte=7-70'),spy]);
+  return{cj,rj,spy:sj,rows:rows(ch)};
+}
+async function alp(host,path,q){
+  if(!keys)throw Object.assign(Error('Add your Alpaca keys above, or switch to MarketData.app.'),{key:1});
+  let r;const u=new URL(`https://${host}.alpaca.markets${path}`);for(const k in q)if(q[k]!=null)u.searchParams.set(k,q[k]);
+  try{r=await fetch(u,{headers:{'APCA-API-KEY-ID':keys.id,'APCA-API-SECRET-KEY':keys.secret}})}
+  catch{throw Error('No answer from Alpaca. This is not about your keys. Either your connection is blocked or Alpaca is down. Make sure this file is open in a normal browser, not a preview, or switch to MarketData.app above.')}
+  if(r.status===401)throw Object.assign(Error('The problem is your keys. Alpaca did not accept them. Make sure they are paper account keys, and paste both parts again above.'),{key:1});
+  if(r.status===429)throw Error('Too many requests in one minute. Wait a minute and try again.');
+  if(r.status>=500)throw Error('The problem is at Alpaca (code '+r.status+'), not your keys. Try again later, or switch to MarketData.app above.');
+  let j;try{j=await r.json()}catch{if(r.status===403)j={};else throw Error('Alpaca sent an unreadable reply (code '+r.status+'). Try again in a minute.')}
+  if(r.status===403)throw Object.assign(Error('Alpaca recognized the request but refused it. Either the keys are wrong or your account is not allowed to read this data.'+(j.message?' Alpaca said: '+j.message:'')),{status:403,key:1});
+  if(!r.ok)throw Object.assign(Error('Alpaca said: '+(j.message||'error '+r.status)),{status:r.status});return j;
+}
+async function pages(host,path,q,take,max=12){let tok=null,i=0;do{const j=await alp(host,path,{...q,page_token:tok});take(j);tok=j.next_page_token||null}while(tok&&++i<max)}
+const nyTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+async function alpacaSource(sym){
+  const now=Date.now(),today=iso(now/1000),base={timeframe:'1Day',start:shift(today,-365),end:new Date(now-17*6e4).toISOString(),feed:'sip',limit:10000};
+  const conv=b=>({s:b?.length?'ok':'no_data',t:(b||[]).map(x=>Date.parse(x.t)/1000),...Object.fromEntries([...'ohlcv'].map(k=>[k,(b||[]).map(x=>x[k])]))});
+  const bars={},raw={},grab=o=>j=>{for(const k in j.bars||{})(o[k]??=[]).push(...j.bars[k])};
+  // All-exchange history is preferred. If the account may not read it, use the single-exchange feed and skip the volume check.
+  let oneEx=false;const q={...base,symbols:[...new Set([sym,'SPY'])].join(),adjustment:'all'};
+  try{await pages('data','/v2/stocks/bars',q,grab(bars))}catch(e){if(e.status!==403)throw e;oneEx=true;base.feed=q.feed='iex';await pages('data','/v2/stocks/bars',q,grab(bars))}
+  const[,snap]=await Promise.all([
+    pages('data','/v2/stocks/bars',{...base,symbols:sym,adjustment:'split'},grab(raw)).catch(()=>0),
+    alp('data','/v2/stocks/snapshots',{symbols:sym,feed:'iex'}).catch(()=>null)]);
+  const cj=conv(bars[sym]),spy=conv(bars.SPY);if(cj.s!=='ok')return{cj};
+  // Use the newest regular-hours trade as today's price. Its volume covers one exchange only, so it is left out.
+  const lt=(snap?.snapshots||snap)?.[sym]?.latestTrade;let priced=null;
+  if(lt?.p>0){const w=Date.parse(lt.t),hm=nyTime.format(w),day=iso(w/1000),last=iso(cj.t.at(-1));
+    if(hm>='09:30'&&hm<'16:00'&&day>=last){priced=w;if(day===last){const i=cj.c.length-1;cj.c[i]=lt.p;cj.h[i]=Math.max(cj.h[i],lt.p);cj.l[i]=Math.min(cj.l[i],lt.p);if(day===today)cj.v[i]=null}
+      else{cj.t.push(w/1000);for(const k of'ohlc')cj[k].push(lt.p);cj.v.push(null)}}}
+  const px=cj.c.at(-1),f={expiration_date_gte:shift(today,7),expiration_date_lte:shift(today,70),strike_price_gte:(px*.7).toFixed(2),strike_price_lte:(px*1.4).toFixed(2)};
+  const sn={},oi=new Map();let gotOi=true;
+  const[,,ca,nw]=await Promise.all([pages('data',`/v1beta1/options/snapshots/${encodeURIComponent(sym)}`,{...f,feed:'indicative',limit:1000},j=>Object.assign(sn,j.snapshots||{})),
+    pages('paper-api','/v2/options/contracts',{...f,underlying_symbols:sym,limit:10000},j=>(j.option_contracts||[]).forEach(x=>oi.set(x.symbol,+x.open_interest||0))).catch(()=>{gotOi=false}),
+    alp('data','/v1/corporate-actions',{symbols:sym,types:'cash_dividend',start:shift(today,-370),end:shift(today,90),limit:1000}).catch(()=>null),
+    alp('data','/v1beta1/news',{symbols:sym,limit:50,sort:'desc',start:shift(today,-21)}).catch(()=>null)]);
+  let qt=0;const out=[],root=sym.replace(/[.\-]/g,'');
+  for(const k in sn){const m=k.match(/^([A-Z0-9]+?)(\d\d)(\d\d)(\d\d)([CP])(\d{8})$/);if(!m||m[1]!==root)continue;
+    const x=sn[k],q=x.latestQuote||{},exp=`20${m[2]}-${m[3]}-${m[4]}`,at=Date.parse(q.t)||0;qt=Math.max(qt,at);
+    const vb=x.dailyBar;out.push({k:+m[6]/1000,call:m[5]==='C',exp,dte:Math.round((Date.parse(exp)-Date.parse(today))/DAY),bid:q.bp||0,ask:q.ap||0,iv:x.impliedVolatility??null,delta:x.greeks?.delta??null,oi:oi.get(k)||0,vol:vb&&iso(Date.parse(vb.t)/1000)>=iso(cj.t.at(-1))?vb.v:0,spot:px,at})}
+  const on=qt?iso(qt/1000):today;out.forEach(r=>r.on=on);
+  const divs=(ca?.corporate_actions?.cash_dividends||[]).filter(x=>x.symbol===sym&&x.ex_date).map(x=>({d:x.ex_date,amt:+x.rate})).sort((a,b)=>a.d<b.d?-1:1);
+  return{cj,rj:conv(raw[sym]),spy:spy.s==='ok'?spy:null,rows:out,live:{oneEx,priced,qt,gotOi:gotOi&&oi.size>0,divs,news:(nw?.news||[]).filter(x=>(x.symbols||[]).length<=4)}};
+}
+
+// Volatility at the stock price: average call and put, interpolated between the two nearest strikes.
+function atm(rs,spot){
+  const by={};for(const r of rs)if(r.iv>0)(by[r.k]??=[]).push(r.iv);
+  const ks=Object.keys(by).map(Number).sort((a,b)=>a-b);if(!ks.length)return null;
+  const lo=ks.filter(k=>k<=spot).pop(),hi=ks.find(k=>k>=spot);
+  if(lo==null||hi==null){const k=lo??hi;return Math.abs(k/spot-1)<.05?mean(by[k]):null}
+  return lo===hi?mean(by[lo]):mean(by[lo])+(mean(by[hi])-mean(by[lo]))*(spot-lo)/(hi-lo);
+}
+function iv30(ts){
+  if(!ts.length)return null;
+  const a=ts.filter(x=>x.dte<=30).pop(),b=ts.find(x=>x.dte>=30);
+  if(!a||!b||a===b)return(a||b).iv;
+  const va=a.iv**2*a.dte,vb=b.iv**2*b.dte;return Math.sqrt((va+(vb-va)*(30-a.dte)/(b.dte-a.dte))/30);
+}
+const sma=(c,n)=>c.map((_,i)=>i<n-1?null:mean(c.slice(i-n+1,i+1)));
+const rets=c=>c.slice(1).map((x,i)=>Math.log(x/c[i]));
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+function beta(d,c,sd_,sc){
+  const m=new Map(sd_.map((x,i)=>[x,sc[i]])),p=d.map((x,i)=>[c[i],m.get(x)]).filter(x=>x[1]);if(p.length<60)return null;
+  const a=rets(p.map(x=>x[0])),b=rets(p.map(x=>x[1])),ma=mean(a),mb=mean(b);let cv=0,v=0;a.forEach((x,i)=>{cv+=(x-ma)*(b[i]-mb);v+=(b[i]-mb)**2});return cv/v;
+}
+// Ex-dividend days show up as steps in the ratio of adjusted to unadjusted closes.
+function dividends(d,adj,raw){
+  const out=[];for(let i=1;i<d.length;i++){const p=adj[i-1]/raw[i-1],k=adj[i]/raw[i];if(k/p-1>Math.max(4e-4,.012/raw[i]))out.push({d:d[i],amt:(1-p/k)*raw[i-1]})}
+  if(out.length<2)return{list:out};
+  const gap=med(out.slice(1).map((x,i)=>(Date.parse(x.d)-Date.parse(out[i].d))/DAY));
+  return{list:out,next:shift(out.at(-1).d,Math.round(gap))};
+}
+function analyze(sym,cj,rj,ch,spy,live){
+  const d=cj.t.map(iso),c=cj.c,n=c.length,px=c[n-1],R=rets(c),s50=sma(c,50),s200=sma(c,200),a50=s50[n-1],a200=s200[n-1];
+  const A={sym,d,c,s50,s200,px,date:d[n-1],n,live,flags:[],checks:{}};
+  const flag=(lv,t,x)=>A.flags.push({lv,t,x});
+  A.hv=n>22?sd(R.slice(-21))*Math.sqrt(252):null;A.hvs=n>60?R.map((_,i)=>i<20?null:sd(R.slice(i-20,i+1))*Math.sqrt(252)).filter(x=>x!=null):null;A.hi=Math.max(...cj.h);A.lo=Math.min(...cj.l);A.dd=1-px/A.hi;
+  A.r3=n>63?px/c[n-64]-1:null;A.r12=px/c[0]-1;A.beta=spy?beta(d,c,spy.t.map(iso),spy.c):null;
+  const spot=ch[0]?.spot||px;A.spot=spot;A.on=ch[0]?.on||A.date;
+  // trend
+  let T='mid',tn='Sideways or mixed';
+  if(a200&&px>a50&&a50>a200){T='good';tn='Uptrend'}else if(a200&&px<a200&&a50<a200){T='bad';tn='Downtrend'}else if(!a200){tn='Too new to judge'}
+  A.checks.trend={lv:T,name:tn};
+  if(T==='bad')flag('bad','The stock is in a downtrend',`It is below its 200-day average of ${usd(a200)}. Call income rarely makes up for a stock that keeps falling.`);
+  if(A.dd>=.35)flag('bad',`Down ${pct(A.dd)} from its high of the past year`,'A fall this large usually has a reason. Find out what it is first.');
+  else if(A.dd>=.2)flag('mid',`Down ${pct(A.dd)} from its high of the past year`,'Check whether the cause is over.');
+  if(A.r3>=.3)flag('mid',`Up ${pct(A.r3)} in three months`,'A fast riser can shoot past your strike, and you would miss the gain above it.');
+  const big=R.map((x,i)=>({x:Math.exp(x)-1,d:d[i+1]})).filter(x=>Math.abs(x.x)>=.08);
+  if(big.length){const w=big.reduce((a,b)=>Math.abs(b.x)>Math.abs(a.x)?b:a);flag('mid',`${big.length} one-day ${big.length>1?'moves':'move'} of 8% or more this year`,`The largest was ${w.x>0?'up':'down'} ${pct(Math.abs(w.x))} on ${nice(w.d,1)}. A sudden drop can wipe out many months of call income.`)}
+  if(px<5)flag('bad','Share price is under $5','Very low-priced stocks carry more risk, and their calls pay little in dollars.');else if(px<10)flag('mid','Share price is under $10','Strikes are far apart in percentage terms, so you have fewer good choices.');
+  const dv=mean(cj.v.map((v,i)=>v==null?null:v*c[i]).filter(x=>x!=null).slice(-20));
+  if(!live?.oneEx&&dv<1e7)flag('bad','Few shares trade each day',`About ${usd(dv/1e6,1)} million changes hands a day, so buying and selling could cost you.`);
+  if(n<200)flag('mid','Short price history',`Only ${n} trading days are available, so the trend is less certain.`);
+  if(A.beta>1.8)flag('mid',`High beta of ${A.beta.toFixed(1)}`,`It has tended to move about ${A.beta.toFixed(1)} times as much as the market.`);
+  // options
+  const exps=[...new Set(ch.map(r=>r.exp))].sort();
+  A.exps=exps.map(e=>{const rs=ch.filter(r=>r.exp===e);return{exp:e,dte:rs[0].dte,iv:atm(rs,spot),calls:rs.filter(r=>r.call)}});
+  A.term=A.exps.filter(x=>x.iv);A.iv=iv30(A.term);
+  const near=ch.filter(r=>r.call&&r.dte>=20&&r.dte<=60&&r.delta>=.15&&r.delta<=.45&&r.ask>0);
+  if(!ch.length){A.checks.liq={lv:'bad',name:'No options found'};flag('bad','No options found for this stock','You cannot sell covered calls on it.')}
+  else{
+    A.spread=near.length?med(near.map(r=>(r.ask-r.bid)/((r.ask+r.bid)/2))):null;A.oi=near.reduce((s,r)=>s+r.oi,0);A.ovol=near.reduce((s,r)=>s+r.vol,0);
+    A.noOi=live&&!live.gotOi;const L=A.spread==null||A.spread>.2||(A.noOi?false:A.oi<200)?'bad':A.spread<=.08&&(A.noOi?A.ovol>=500:A.oi>=2000)?'good':'mid';A.oiT=A.noOi?'open contracts unavailable':num(A.oi)+' open contracts';
+    A.checks.liq={lv:L,name:{good:'Good',mid:'Fair',bad:'Weak'}[L]};
+    if(L==='bad')flag('bad','Options are hard to trade',A.spread==null?'No usable call prices were found 20 to 60 days out.':`The usual bid-ask gap is ${pct(A.spread)} with ${A.oiT}. You could lose much of the income getting in and out.`);
+    else if(L==='mid')flag('mid','Options liquidity is only fair',`The usual bid-ask gap is ${pct(A.spread)} with ${A.oiT}. Use limit orders.`);
+    const cand=A.exps.filter(x=>x.dte>=25&&x.dte<=50),score=x=>x.calls.filter(r=>r.delta>=.15&&r.delta<=.45).reduce((s,r)=>s+r.oi,0);
+    A.best=(cand.length?cand.reduce((a,b)=>score(b)>score(a)?b:a):A.exps.reduce((a,b)=>Math.abs(b.dte-35)<Math.abs(a.dte-35)?b:a)).exp;
+  }
+  if(A.iv){
+    if(A.iv>.8)flag('bad',`Very high implied volatility (${pct(A.iv)})`,'The premium looks rich because traders expect very large moves, in either direction.');
+    else if(A.iv>.6)flag('mid',`High implied volatility (${pct(A.iv)})`,'Good income, but it is payment for a real chance of a large drop.');
+    if(A.hv&&A.iv<A.hv*.85)flag('mid','Calls look cheap for how much it moves',`Options price in ${pct(A.iv)} volatility, but the stock has lately moved at ${pct(A.hv)}. Sellers are not being paid much for the risk.`);
+  }
+  const ex=A.exps.find(x=>x.exp===A.best);
+  if(ex){
+    A.picks=picks(ex,spot);const p=A.picks.find(x=>x.tag==='Balanced')||A.picks[0];
+    if(p){A.mon=p.bid/spot*30/ex.dte;if(A.mon<.005)flag('mid','Call income is thin',`The balanced call pays about ${pct(A.mon,1)} a month.`)}
+    let ev=null;const w=A.term,fri=w.filter(x=>x.dte>=7&&new Date(x.exp+'T12:00:00Z').getUTCDay()===5),u=fri;let top=0;
+    for(let i=1;i<u.length;i++){const a=u[i-1],b=u[i],f=(b.iv**2*b.dte-a.iv**2*a.dte)/(b.dte-a.dte);j=f>0?Math.sqrt(f)/a.iv:0;if(j>1.3&&j>top&&Math.sqrt(f)>a.iv+.06){top=j;ev={a,b}}}
+    A.ev=ev;
+    if(ev){const hit=ev.b.exp<=A.best;flag('mid','Options hint at a big event coming',`Volatility steps up between the ${nice(ev.a.exp)} and ${nice(ev.b.exp)} expirations, which is often earnings. ${hit?'That is before the suggested call expires.':'The suggested '+nice(A.best)+' expiration ends before that window closes.'} Confirm the date.`)}
+    else if(w.length>1&&w[0].iv>w[1].iv*1.25)flag('mid','Options hint at a big event very soon',`The ${nice(w[0].exp)} options are priced for unusually large moves. Check for earnings or news.`);
+  }
+  if(rj?.s==='ok'){const m=new Map(rj.t.map((t,i)=>[iso(t),rj.c[i]])),k=d.map((x,i)=>i).filter(i=>m.has(d[i]));A.div=dividends(k.map(i=>d[i]),k.map(i=>c[i]),k.map(i=>m.get(d[i])));
+    
+    const soon=live?.divs.find(x=>x.d>A.date);
+    if(soon&&A.best){if(soon.d<=A.best)flag('note',`Goes ex-dividend on ${nice(soon.d)}`,`It pays ${usd(soon.amt)} a share. If your call is in the money the day before, the buyer may take your shares early to collect it.`)}
+    else if(A.div.next&&A.best&&A.div.next>A.date&&A.div.next<=shift(A.best,7))flag('note',`Dividend likely around ${nice(A.div.next)}`,`The last one was about ${usd(A.div.list.at(-1).amt)} a share. If your call is in the money the day before, the buyer may take your shares early to collect it.`)}
+  const bn=(live?.news||[]).filter(x=>/lawsuit|probe|investigat|subpoena|fraud|bankrupt|restat|recall|delist|short.seller|downgrade|cuts? (guidance|outlook|forecast)|offering|merger|acqui|takeover|buyout/i.test(x.headline));
+  if(bn.length)flag('note',`${bn.length} recent ${bn.length>1?'headlines':'headline'} to read first`,'Picked by keyword from the past three weeks, for example: '+bn[0].headline);
+  const sev=l=>A.flags.filter(f=>f.lv===l).length;A.bad=sev('bad');A.mid=sev('mid');
+  A.v=A.bad?'bad':A.mid>=3?'mid':'good';A.flags.sort((a,b)=>'bad mid note'.indexOf(a.lv)-'bad mid note'.indexOf(b.lv));return A;
+}
+function picks(ex,spot){
+  const o=ex.calls.filter(r=>r.k>=spot&&r.bid>0&&r.delta>0),out=[];
+  for(const[t,tag]of[[.3,'Balanced'],[.2,'More room to rise'],[.4,'More income']]){if(!o.length)break;const p=o.reduce((a,b)=>Math.abs(b.delta-t)<Math.abs(a.delta-t)?b:a);if(Math.abs(p.delta-t)<.12&&!out.some(x=>x.k===p.k))out.push({...p,tag})}
+  return out.sort((a,b)=>a.k-b.k);
+}
+const V={good:'Good fit',mid:'Mixed',bad:'Poor fit'};
+function show(A){
+  cur=A;$('band').className=A.v;$('out').hidden=false;
+  const clock=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  $('who').textContent=`${A.sym}, ${usd(A.px)} ${A.live?.priced?'as of '+clock(A.live.priced):'at the close on '+nice(A.date,1)}. 100 shares cost ${usd(A.px*100,0)}. `+(A.live?(A.live.qt?`Option prices are indicative estimates from ${clock(A.live.qt)}.`:''):`${tok?'':'Example data. '}Option prices are from the ${nice(A.on)} close, not live.`);
+  $('verdict').textContent=V[A.v]+' for covered calls';
+  const lead=A.flags.filter(f=>f.lv===(A.bad?'bad':'mid')).slice(0,3).map(f=>f.t);
+  $('why').textContent=A.v==='good'&&!lead.length?'No warning signs showed up in the price or option data.':(A.v==='good'?'Worth a closer look. Keep in mind: ':'Main reasons: ')+lead.map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x).join('; ')+'.';
+  const st=(h,b,s)=>`<div><span>${h}</span><b>${b}</b><small>${s}</small></div>`;
+  $('stats').innerHTML=st('Option liquidity',A.checks.liq.name,A.spread!=null?`${pct(A.spread)} typical bid-ask gap, ${A.oiT}, ${num(A.ovol)} traded that day`:'No usable prices')
+   +st('Implied volatility',A.iv?pct(A.iv):'Unknown',A.iv&&A.hv?`Stock actually moved at ${pct(A.hv)} over the past month`:'30-day estimate')
+   +st('Price trend',A.checks.trend.name,`${A.r3==null?'':(A.r3>=0?'Up ':'Down ')+pct(Math.abs(A.r3))+' in 3 months, '}${A.r12>=0?'up ':'down '}${pct(Math.abs(A.r12))} over the full chart`)
+   +st('Beta',A.beta==null?(A.live||tok?'Unknown':'Needs key'):A.beta.toFixed(2),A.beta==null?(A.live||tok?'Not enough history to compare':'Add your free key to compare with the market'):A.beta>1.2?'Moves more than the market':A.beta<.8?'Moves less than the market':'Moves about as much as the market');
+  $('flags').innerHTML=A.flags.length?A.flags.map(f=>`<li><span class="tag ${f.lv}">${{bad:'Serious',mid:'Watch',note:'Note'}[f.lv]}</span><b>${esc(f.t)}</b>${esc(f.x)}</li>`).join(''):'<li><span class="tag good">Clear</span><b>None found in the price or option data</b></li>';
+  const S=encodeURIComponent(A.sym),l=A.sym.toLowerCase();
+  $('links').innerHTML=[['Earnings date',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/earnings`],['Dividend dates',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/dividend-history`],['News and financials',`https://finance.yahoo.com/quote/${S}`],['Company filings',`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${S}&type=8-K`]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
+  const N=(A.live?.news||[]).slice(0,5);$('news').hidden=!N.length;$('nl').innerHTML=N.map(x=>`<li>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>`:esc(x.headline)} <span class="mute">${esc(nice(iso(Date.parse(x.created_at)/1000)))}</span></li>`).join('');
+  $('ex').innerHTML=A.exps.map(x=>`<option value="${x.exp}"${x.exp===A.best?' selected':''}>${nice(x.exp,1)}, ${x.dte} days${x.exp===A.best?' (suggested)':''}</option>`).join('');calls();
+  const a=A.s50.at(-1),b=A.s200.at(-1);
+  $('trendtxt').textContent=`${usd(A.px)} now, between a low of ${usd(A.lo)} and a high of ${usd(A.hi)}.`+(a?` The 50-day average is ${usd(a)}`+(b?` and the 200-day is ${usd(b)}.`:'.'):'');
+  $('ivb').hidden=!A.iv||!!A.live;$('ivb').disabled=false;$('ivb').textContent='Compare with the past year'+(tok?' (uses about 12 of 100 daily credits)':'');
+  A.hist=A.live?null:store.get('iv-'+A.sym+A.date,null);draw();
+}
+function calls(){
+  const A=cur,ex=A.exps.find(x=>x.exp===$('ex').value);if(!ex){$('calls').innerHTML='<tr><td>No calls to show.</td></tr>';return}
+  const P=picks(ex,A.spot),list=ex.calls.filter(r=>r.k>=A.spot&&r.bid>0&&r.delta>=.08&&r.delta<=.55);
+  $('calls').innerHTML='<thead><tr><th>Strike</th><th>You collect</th><th>Return if<br>price is flat</th><th>Annualized</th><th>Return if<br>called away</th><th>Break-even<br>price</th><th>Chance of<br>being called</th><th>Bid / ask</th><th>Open<br>contracts</th></tr></thead><tbody>'+(list.map(r=>{const p=P.find(x=>x.k===r.k),y=r.bid/A.spot;
+  return`<tr${p?' class="pick"':''}><td>${usd(r.k)}${p?'<br><small>'+p.tag+'</small>':''}</td><td>${usd(r.bid*100,0)}</td><td>${pct(y,1)}</td><td>${pct(y*365/Math.max(1,ex.dte))}</td><td>${pct((r.k-A.spot+r.bid)/A.spot,1)}</td><td>${usd(A.spot-r.bid)}</td><td>${pct(r.delta)}</td><td>${r.bid.toFixed(2)} / ${r.ask.toFixed(2)}</td><td>${num(r.oi)}</td></tr>`}).join('')||'<tr><td colspan="9">No calls above the current price had a buyer for this date.</td></tr>')+'</tbody>';
+}
+function line(svg,series,lab,yf,tip,out){
+  const W=svg.clientWidth||600,H=280,l=52,r=14,t=12,b=28,n=lab.length,all=series.flatMap(s=>s.v).filter(x=>x!=null);if(!all.length){svg.innerHTML='';return}
+  let lo=Math.min(...all),hi=Math.max(...all),p=(hi-lo)*.08||hi*.1;lo=Math.max(0,lo-p);hi+=p;
+  const X=i=>n<2?(l+W-r)/2:l+(W-l-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));let h='';
+  for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3;h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${yf(v)}</text>`}
+  const k=Math.min(n,W<480?3:5);for(let i=0;i<k;i++){const j=k<2?0:Math.round(i*(n-1)/(k-1));h+=`<text x="${X(j)}" y="${H-6}" text-anchor="${k<2?'middle':i?i===k-1?'end':'middle':'start'}">${nice(lab[j])}</text>`}
+  for(const s of series){h+=`<polyline fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" points="${s.v.map((v,i)=>v==null?'':X(i)+','+Y(v)).join(' ')}"/>`;if(n<20)h+=s.v.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.c}"/>`).join('')}
+  svg.innerHTML=h+`<line class="x" y1="${t}" y2="${H-b}" stroke="var(--mute)" visibility="hidden"/>`;
+  svg.onpointermove=svg.onpointerdown=e=>{const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-svg.getBoundingClientRect().left-l)/(W-l-r)*(n-1)))),x=svg.querySelector('.x');x.setAttribute('x1',X(i));x.setAttribute('x2',X(i));x.setAttribute('visibility','visible');out.textContent=tip(i)};
+}
+function draw(){
+  const A=cur;if(!A)return;
+  line($('pc'),[{v:A.c,c:'var(--price)'},{v:A.s50,c:'var(--m50)'},{v:A.s200,c:'var(--m200)'}],A.d,v=>'$'+(v<20?v.toFixed(1):Math.round(v)),i=>`${nice(A.d[i],1)}: price ${usd(A.c[i])}${A.s50[i]?', 50-day '+usd(A.s50[i]):''}${A.s200[i]?', 200-day '+usd(A.s200[i]):''}`,$('pt'));
+  if(!A.iv){$('ivtxt').textContent='No implied volatility is available.';$('ic').innerHTML='';$('it').textContent='';return}
+  if(A.hist){const h=[...A.hist,{d:A.date,iv:A.iv}],o=A.hist.map(x=>x.iv),below=o.filter(x=>x<A.iv).length;
+    $('ivb').hidden=true;$('ivtxt').textContent=`${pct(A.iv)} now is higher than ${below} of the ${o.length} monthly readings from the past year, which ran from ${pct(Math.min(...o))} to ${pct(Math.max(...o))}. `+(below/o.length>=.6?'Calls are paying more than usual.':below/o.length<=.3?'Calls are paying less than usual.':'Calls are paying about the usual amount.');
+    $('it').textContent='One reading a month. Hover or tap for values.';
+    line($('ic'),[{v:h.map(x=>x.iv),c:'var(--m50)'}],h.map(x=>x.d),v=>pct(v),i=>`${nice(h[i].d,1)}: ${pct(h[i].iv,1)}`,$('it'))}
+  else{$('ivtxt').textContent=`${pct(A.iv)} over the next 30 days suggests a typical move of about ${pct(A.iv*Math.sqrt(30/365))}, or ${usd(A.px*A.iv*Math.sqrt(30/365))}, up or down.`+(A.live&&A.hvs?` Over the past year the stock's own monthly volatility ran from ${pct(Math.min(...A.hvs))} to ${pct(Math.max(...A.hvs))}, so options are pricing in ${A.iv>med(A.hvs)*1.1?'more movement than usual':A.iv<med(A.hvs)*.9?'less movement than usual':'about the usual movement'}.`:'');
+    $('it').textContent='Shown by expiration date. Hover or tap for values.';
+    line($('ic'),[{v:A.term.map(x=>x.iv),c:'var(--m50)'}],A.term.map(x=>x.exp),v=>pct(v),i=>`Expires ${nice(A.term[i].exp,1)}: ${pct(A.term[i].iv,1)}`,$('it'))}
+}
+async function history(){
+  const A=cur,b=$('ivb');b.disabled=true;const out=[];
+  try{for(let i=0;i<12;i++){const at=A.d[Math.max(0,A.n-1-21*(12-i))];if(!at||out.some(x=>x.d===at)||A.n-1-21*(12-i)<0)continue;
+      b.textContent=`Loading ${i+1} of 12`;const rs=rows(await api(`/options/chain/${encodeURIComponent(A.sym)}/?date=${at}&dte=30&strikeLimit=2`)),v=rs.length&&atm(rs,rs[0].spot);if(v)out.push({d:at,iv:v})}
+    if(out.length<4)throw Error('There is not enough past option data for this stock.');
+    A.hist=out;store.set('iv-'+A.sym+A.date,out);if(cur===A)draw();
+  }catch(e){if(cur===A){b.disabled=false;b.textContent='Try again';$('ivtxt').textContent=e.message}}
+}
+function compare(){
+  const L=store.get('list',[]);$('cmp').hidden=!L.length;
+  $('ct').innerHTML='<thead><tr><th>Stock</th><th>Verdict</th><th>Price</th><th>Liquidity</th><th>Implied vol.</th><th>Trend</th><th>Beta</th><th>Income<br>a month</th><th>Flags</th><th>Data from</th></tr></thead><tbody>'+L.map(x=>`<tr><td><button class="q" data-s="${esc(x.s)}">${esc(x.s)}</button></td><td><span class="tag ${esc(x.v)}">${V[x.v]||''}</span></td><td>${usd(+x.p)}</td><td>${esc(x.l)}</td><td>${x.iv?pct(x.iv):'–'}</td><td>${esc(x.t)}</td><td>${x.b==null?'–':(+x.b).toFixed(2)}</td><td>${x.m?pct(x.m,1):'–'}</td><td>${+x.f}</td><td>${esc(nice(x.d))}</td></tr>`).join('')+'</tbody>';
+}
+// On an Alpaca failure, try each Alpaca service once and report what answered. Shows only key lengths, never the keys.
+async function diagnose(me){
+  const one=async(host,path)=>{try{return(await fetch(`https://${host}.alpaca.markets${path}`,{headers:{'APCA-API-KEY-ID':keys.id,'APCA-API-SECRET-KEY':keys.secret}})).status}catch{return'no answer'}};
+  const[a,h,o]=await Promise.all([one('paper-api','/v2/account'),one('data','/v2/stocks/snapshots?symbols=AAPL&feed=iex'),one('data','/v1beta1/options/snapshots/AAPL?feed=indicative&limit=1')]);
+  if(me!==run)return;$('diag').hidden=false;
+  $('diag').textContent=(a===200&&h!==200?'Your keys work for the Alpaca account but not for its price data. ':a===200?'Your keys are working, so the problem is something else. ':a===401?'Alpaca does not recognize this Key and Secret as a paper account pair. Generate a new pair and paste both. ':'')
+   +`Details, safe to share: account ${a}, stock prices ${h}, option prices ${o}, Key ${keys.id.length} characters${/^[AP]K/.test(keys.id)?' starting '+keys.id.slice(0,2):' with an unusual start'}, Secret ${keys.secret.length} characters.`;
+}
+async function check(sym){
+  sym=sym.trim().toUpperCase();const me=++run;$('diag').hidden=true;$('t').value=sym;
+  const fail=(m,k)=>{if(me!==run)return;cur=null;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym||'No ticker';$('verdict').textContent='Could not check this one';$('why').textContent=m;if(k)$('keybox').open=true};
+  if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))return fail('Type a stock ticker such as AAPL or KO.');
+  $('go').disabled=true;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym;$('verdict').textContent='Checking '+sym;$('why').textContent='Getting prices and options.';
+  try{
+    const S=await(src==='alp'?alpacaSource:mdSource)(sym);if(me!==run)return;
+    if(S.cj.s!=='ok'||S.cj.c.length<25)throw Error('No usable price history was found for '+sym+'. Check the spelling.');
+    const A=analyze(sym,S.cj,S.rj,S.rows,S.spy,S.live);show(A);
+    store.set('list',[{s:sym,v:A.v,p:A.px,l:A.checks.liq.name,iv:A.iv,t:A.checks.trend.name,b:A.beta,m:A.mon,f:A.bad+A.mid,d:A.date},...store.get('list',[]).filter(x=>x.s!==sym)].slice(0,30));compare();
+  }catch(e){fail(e.message,e.key);if(src==='alp'&&keys&&me===run)diagnose(me)}finally{if(me===run)$('go').disabled=false}
+}
+const keyui=()=>{const has=src==='alp'?keys:tok;$('src').value=src;$('pmd').hidden=src!=='md';$('palp').hidden=src!=='alp';$('kx').hidden=!keys;$('mx').hidden=!tok;
+  $('keysum').textContent=has?`Data from ${src==='alp'?'Alpaca':'MarketData.app'} (change)`:'Add your free data key'};
+$('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src==='alp'?keys:tok)check($('t').value||'AAPL')};
+$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);$('mk').value='';$('keybox').open=false;keyui();check($('t').value||'AAPL')};
+$('mx').onclick=()=>{tok='';store.set('mdtoken','');keyui()};
+$('f').onsubmit=e=>{e.preventDefault();check($('t').value)};
+$('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('ks').value.trim();const why=/https?:|alpaca\.markets/i.test(id+secret)?'That includes the endpoint, which is a web address. The page does not need it. Paste only the Key and the Secret.':!id||!secret?'Both boxes are needed: the Key in the first and the Secret in the second.':/[^A-Za-z0-9+\/=_-]/.test(id+secret)?'There is a space or an unexpected character in there. Copy each part again.':id.length>secret.length?'These look swapped. The shorter Key goes in the first box and the longer Secret in the second.':/^AK/.test(id)?'That is a live account key. Switch to the paper account on Alpaca and generate a key there.':'';
+  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);$('k').value=$('ks').value='';$('keybox').open=false;keyui();check($('t').value||'AAPL')};
+$('kx').onclick=()=>{keys=null;store.set('alpaca',null);keyui()};
+$('ex').onchange=calls;$('ivb').onclick=history;$('clr').onclick=()=>{store.set('list',[]);compare()};
+$('ct').onclick=e=>{const s=e.target.dataset?.s;if(s){check(s);scrollTo(0,0)}};
+const ro=new ResizeObserver(()=>draw());ro.observe($('out'));
+keyui();compare();check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
+}
+</script></body></html>
