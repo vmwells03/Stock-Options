@@ -42,15 +42,15 @@ td button{min-height:36px}
 <header><div class="w"><h1>Covered call check</h1>
 <form id="f"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Company name or ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form>
 <details id="keybox"><summary id="keysum">Add your free data key</summary>
-<p>Apple works as an example without a key. For every other stock, choose one free data service and save its key.</p>
-<div class="row"><label for="src">Data service</label><select id="src"><option value="md">MarketData.app, prices from the last close</option><option value="alp">Alpaca, fresher prices</option></select></div>
+<p>Apple works as an example without a key. For every other stock, save one free data key. You only do this once in this browser, and every later search uses it.</p>
+<div class="row"><label for="src">Data service</label><select id="src"><option value="alp">Alpaca, fresher prices</option><option value="md">MarketData.app, prices from the last close</option></select></div>
 <div id="pmd"><ol><li>Make a free account at <a href="https://www.marketdata.app/" target="_blank" rel="noopener">marketdata.app</a>.</li><li>Open <a href="https://www.marketdata.app/dashboard/" target="_blank" rel="noopener">your dashboard</a>, find Generate New Token, click Generate Token, then Copy. It is shown only once.</li><li>Paste it here. The free plan allows about 25 stock checks a day.</li></ol>
 <form id="mf" class="kf"><input id="mk" type="password" aria-label="MarketData.app API token" placeholder="API token" autocomplete="off"><button>Save token</button><button type="button" class="q" id="mx">Forget</button></form></div>
 <div id="palp"><ol><li>Make a free account at <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">alpaca.markets</a>. You only need its paper trading side, which uses pretend money.</li>
 <li>Switch to the paper account, find API Keys, and generate a key. You get an Endpoint, a Key and a Secret. Ignore the Endpoint.</li>
 <li>Paste the Key in the first box and the Secret in the second. The secret is shown only once, so copy it before you close that page.</li></ol>
 <form id="kf" class="kf"><input id="k" type="password" aria-label="Alpaca paper API key ID" placeholder="Key ID" autocomplete="off"><input id="ks" type="password" aria-label="Alpaca paper API secret key" placeholder="Secret key" autocomplete="off"><button>Save keys</button><button type="button" class="q" id="kx">Forget</button></form><p id="kerr" role="alert" style="font-weight:600;margin-top:8px"></p></div>
-<p class="mute" style="margin-top:8px"><small>Keys are saved only in this browser and sent only to the service they belong to. Do not paste them into a chat.</small></p></details></div></header>
+<p class="mute" style="margin-top:8px"><small>Keys are saved only in this browser and sent only to the service they belong to. Do not paste them into a chat.</small></p></details><p id="nokeep" role="alert" hidden><b>This browser did not keep your key.</b> It will work until you close or refresh this page. Private windows and some privacy settings do this, so use a normal window.</p></div></header>
 <main>
 <div id="band" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
 <div class="w" id="out" hidden>
@@ -84,7 +84,7 @@ const shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slic
 const usd=(n,d=2)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=(n,d=0)=>(n*100).toFixed(d)+'%',num=n=>Math.round(n).toLocaleString('en-US');
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
-let keys=store.get('alpaca',null),tok=store.get('mdtoken',''),src=store.get('src',keys?'alp':'md'),run=0,cur=null;
+let keys=store.get('alpaca',null),tok=store.get('mdtoken',''),src=store.get('src',tok&&!keys?'md':'alp'),run=0,cur=null;
 
 async function api(path){
   let r,j;
@@ -111,7 +111,7 @@ async function mdSource(sym){
   return{cj,rj,spy:sj,rows:rows(ch)};
 }
 async function alp(host,path,q){
-  if(!keys)throw Object.assign(Error('Add your Alpaca keys above, or switch to MarketData.app.'),{key:1});
+  if(!keys)throw Object.assign(Error('Your Alpaca keys are not saved in this browser yet. Paste them above once and every search will use them.'),{key:1});
   let r;const u=new URL(`https://${host}.alpaca.markets${path}`);for(const k in q)if(q[k]!=null)u.searchParams.set(k,q[k]);
   try{r=await fetch(u,{headers:{'APCA-API-KEY-ID':keys.id,'APCA-API-SECRET-KEY':keys.secret}})}
   catch{throw Error('No answer from Alpaca. This is not about your keys. Either your connection is blocked or Alpaca is down. Make sure this file is open in a normal browser, not a preview, or switch to MarketData.app above.')}
@@ -327,7 +327,7 @@ async function check(sym){
   if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))return fail('No company or ticker matched that. Try part of the company name, or a ticker such as KO.');
   $('go').disabled=true;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym;$('verdict').textContent='Checking '+sym;$('why').textContent='Getting prices and options.';
   try{
-    const S=await(src==='alp'?alpacaSource:mdSource)(sym);if(me!==run)return;
+    const S=await(src==='alp'&&(keys||sym!=='AAPL')?alpacaSource:mdSource)(sym);if(me!==run)return;
     if(S.cj.s!=='ok'||S.cj.c.length<25)throw Error('No usable price history was found for '+sym+'. Check the spelling.');
     const A=analyze(sym,S.cj,S.rj,S.rows,S.spy,S.live);show(A);
     store.set('list',[{s:sym,v:A.v,p:A.px,l:A.checks.liq.name,iv:A.iv,t:A.checks.trend.name,b:A.beta,m:A.mon,f:A.bad+A.mid,d:A.date},...store.get('list',[]).filter(x=>x.s!==sym)].slice(0,30));compare();
@@ -378,14 +378,15 @@ $('t').oninput=suggest;$('t').onfocus=()=>$('t').select();$('t').onblur=shut;
 $('t').onkeydown=e=>{const o=!$('sug').hidden&&hits.length;if(e.key==='Escape')shut();else if((e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();if(!o){suggest();return}mark((at+(e.key==='ArrowDown'?1:at<0?0:-1)+hits.length)%hits.length)}};
 $('sug').onpointerdown=e=>e.preventDefault();$('sug').onmousedown=e=>e.preventDefault();
 $('sug').onclick=e=>{const li=e.target.closest('[data-i]');if(li)pick(hits[+li.dataset.i])};
+const kept=k=>{let ok=false;try{ok=!!localStorage.getItem('ccc-'+k)}catch{}$('nokeep').hidden=ok};
 const keyui=()=>{const has=src==='alp'?keys:tok;$('src').value=src;$('pmd').hidden=src!=='md';$('palp').hidden=src!=='alp';$('kx').hidden=!keys;$('mx').hidden=!tok;
   $('keysum').textContent=has?`Data from ${src==='alp'?'Alpaca':'MarketData.app'} (change)`:'Add your free data key'};
 $('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src==='alp'?keys:tok)check(asked)};
-$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);$('mk').value='';$('keybox').open=false;keyui();check(asked)};
+$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);kept('mdtoken');src='md';store.set('src',src);$('mk').value='';$('keybox').open=false;keyui();check(asked)};
 $('mx').onclick=()=>{tok='';store.set('mdtoken','');keyui()};
 $('f').onsubmit=e=>{e.preventDefault();submit()};
 $('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('ks').value.trim();const why=/https?:|alpaca\.markets/i.test(id+secret)?'That includes the endpoint, which is a web address. The page does not need it. Paste only the Key and the Secret.':!id||!secret?'Both boxes are needed: the Key in the first and the Secret in the second.':/[^A-Za-z0-9+\/=_-]/.test(id+secret)?'There is a space or an unexpected character in there. Copy each part again.':id.length>secret.length?'These look swapped. The shorter Key goes in the first box and the longer Secret in the second.':/^AK/.test(id)?'That is a live account key. Switch to the paper account on Alpaca and generate a key there.':'';
-  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();check(asked)};
+  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();check(asked)};
 $('kx').onclick=()=>{keys=null;store.set('alpaca',null);keyui()};
 $('ex').onchange=calls;$('ivb').onclick=history;$('clr').onclick=()=>{store.set('list',[]);compare()};
 $('ct').onclick=e=>{const s=e.target.dataset?.s;if(s){check(s);scrollTo(0,0)}};
