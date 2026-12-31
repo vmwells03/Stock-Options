@@ -8,7 +8,7 @@ Market prices, top stories, options news, your stocks and the day's biggest move
 
 ## Stocks to watch
 
-Searches NYSE and Nasdaq for covered call ideas and scores them out of 100. The rules and scoring can be changed on the page. Company figures come from SEC filings and earnings dates from Nasdaq, gathered on weekday mornings by `scripts/screen.mjs` onto the `screen` branch. Prices and options are read live with your own Alpaca keys. The math is in `ideas.js`. The page never places trades.
+Searches NYSE and Nasdaq for covered call ideas and scores them out of 100 with the same rules as Check a stock (`fit.js`). The rules for which stocks can make the list can be changed on the page. Company figures come from SEC filings and earnings dates from Nasdaq, gathered on weekday mornings by `scripts/screen.mjs` onto the `screen` branch. Prices and options are read live with your own Alpaca keys. The math is in `ideas.js`. The page never places trades.
 
 ## Check a stock
 
