@@ -22,10 +22,16 @@ export function trailing(l){
     if(now.end===yr[0].end)prev=B.val;else if(y){const p=l.find(x=>x.start&&Math.abs(days(B.start,x.start))<=7&&Math.abs(len(x)-len(y))<=8);if(p)prev=B.val+y.val-p.val}}
   return{...now,prev:prev??null,yr:yr[0].val,yrPrev:B?.val??null};
 }
+// Some companies switch tags between yearly and quarterly reports. Take the tag with the most recent 12 months, or join the tags when that is more recent.
+function newest(F,tags,cur){
+  const all=new Map();for(const t of[...tags].reverse())for(const x of F['us-gaap']?.[t]?.units?.[cur]||F['ifrs-full']?.[t]?.units?.[cur]||[])all.set((x.start||'')+x.end,x);
+  const c=[...tags.map(t=>trailing(facts(F,[t],cur))),trailing([...all.values()].sort((x,y)=>x.end<y.end?1:-1))].filter(Boolean);
+  return c.reduce((a,b)=>!a||days(a.end,b.end)>40?b:a,null);
+}
 const T={
   ni:['NetIncomeLoss','ProfitLoss','NetIncomeLossAvailableToCommonStockholdersBasic','ProfitLossAttributableToOwnersOfParent'],
   cfo:['NetCashProvidedByUsedInOperatingActivities','NetCashProvidedByUsedInOperatingActivitiesContinuingOperations','CashFlowsFromUsedInOperatingActivities'],
-  cap:['PaymentsToAcquirePropertyPlantAndEquipment','PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets','PaymentsToAcquireOtherProductiveAssets','PaymentsForProceedsFromProductiveAssets','PaymentsToDevelopSoftware','PaymentsToExploreAndDevelopOilAndGasProperties','PaymentsToAcquireOilAndGasPropertyAndEquipment','PaymentsToAcquireProductiveAssets','PaymentsForCapitalImprovements','PaymentsToAcquireOtherPropertyPlantAndEquipment','PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities','PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets'],
+  cap:['PaymentsToAcquirePropertyPlantAndEquipment','PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets','PaymentsToAcquireOtherProductiveAssets','PaymentsForProceedsFromProductiveAssets','PaymentsToDevelopSoftware','PaymentsToExploreAndDevelopOilAndGasProperties','PaymentsToAcquireOilAndGasPropertyAndEquipment','PaymentsToAcquireProductiveAssets','PaymentsForCapitalImprovements','PaymentsToAcquireMachineryAndEquipment','PaymentsToAcquireBuildings','PaymentsToAcquireOtherPropertyPlantAndEquipment','PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities','PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets'],
   rev:['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','RevenueFromContractWithCustomerIncludingAssessedTax','RevenuesNetOfInterestExpense','SalesRevenueNet','Revenue','RevenueFromContractsWithCustomers'],
   debt:['DebtLongtermAndShorttermCombinedAmount','LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities','LongTermDebt','Borrowings'],
   debtN:['LongTermDebtNoncurrent','LongTermDebtAndCapitalLeaseObligations','LongtermBorrowings','SeniorNotes','NoncurrentPortionOfNoncurrentBorrowings'],debtC:['LongTermDebtCurrent','DebtCurrent','LongTermDebtAndCapitalLeaseObligationsCurrent','ShorttermBorrowings','CurrentPortionOfNoncurrentBorrowings'],
@@ -34,7 +40,7 @@ const T={
 export function company(F){
   const cnt={};for(const g of['us-gaap','ifrs-full'])for(const t of T.ni.concat(T.rev))for(const u in F[g]?.[t]?.units||{}){const e=F[g][t].units[u].at(-1)?.end||'';if(/^[A-Z]{3}$/.test(u)&&e>(cnt[u]||''))cnt[u]=e}
   const cur=Object.keys(cnt).sort((a,b)=>cnt[a]<cnt[b]?1:a==='USD'?-1:1)[0];if(!cur)return null;
-  const f=k=>facts(F,T[k],cur),ni=trailing(f('ni')),cfo=trailing(f('cfo')),cap=trailing(f('cap')),o={cur};
+  const f=k=>facts(F,T[k],cur),ni=trailing(f('ni')),cfo=newest(F,T.cfo,cur),cap=newest(F,T.cap,cur),o={cur};
   // Companies tag revenue in different ways. Take the most recent, and the largest when several are equally recent.
   const rv=T.rev.map(t=>trailing(facts(F,[t],cur))).filter(x=>x&&x.v>0),top=rv.map(x=>x.end).sort().at(-1),rev=rv.filter(x=>days(x.end,top)<40).sort((a,b)=>b.v-a.v)[0];
   const fresh=x=>x&&days(x.end,day(Date.now()))<500,near=(a,ref)=>a[0]&&Math.abs(days(a[0].end,ref))<200?a[0].val:null;
@@ -54,14 +60,15 @@ if(process.argv[2]){
   }
   const old={};for(const l of'ABCDEFGHIJKLMNOPQRSTUVWXYZ')Object.assign(old,await fetch(RAW+`facts/${l}.json`).then(r=>r.ok?r.json():{}).then(j=>j.items||{}).catch(()=>({})));
   // Filings are read again daily for large companies and weekly for the rest.
+  const RULES=Date.parse('2026-12-31T04:55:00Z'); // Update this when the way figures are read changes, so older ones are gathered again.
   const NOW=Date.now(),FIG=['cur','ni','nip','end','cfo','fcf','rev','g','debt','cash','eq','lev','got'];let reused=0;
-  for(const s in items)if(!big(s)&&old[s]?.got>NOW-6.5*DAY){for(const k of FIG)if(old[s][k]!=null)items[s][k]=old[s][k];reused++}
+  for(const s in items)if(!big(s)&&old[s]?.got>Math.max(NOW-6.5*DAY,RULES)){for(const k of FIG)if(old[s][k]!=null)items[s][k]=old[s][k];reused++}
   const syms=Object.keys(items).filter(s=>!items[s].got).sort((a,b)=>items[b].cap-items[a].cap);console.log('reused',reused);console.log('companies',syms.length);
   const cik=new Map(Object.values(await get('https://www.sec.gov/files/company_tickers.json')).map(x=>[x.ticker.replace('-','.'),String(x.cik_str).padStart(10,'0')]));
   cik.set('XOM','0000034088'); // Its new parent company has no filing history yet.
   let ok=0,dbg=0,miss=[],i=0;const seen=new Map();
   const one=async()=>{while(i<syms.length){const s=syms[i++],c=cik.get(s),t=Date.now();if(!c){miss.push(s);continue}
-    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>{const o=company(j.facts);if((o?.ni==null||o.fcf==null)&&big(s)&&dbg++<45){const z=t=>['us-gaap','ifrs-full'].flatMap(g=>Object.entries(j.facts[g]?.[t]?.units||{}).map(([u,l])=>g[0]+u+l.at(-1).end+l.at(-1).form)).join();console.log('look',s,JSON.stringify(o),'| ni',z('ProfitLoss'),z('NetIncomeLoss'),'| capex',Object.keys(j.facts['us-gaap']||j.facts['ifrs-full']||{}).filter(k=>/^(Payments(To|For)(Acquire|Capital|Additions|Purchase|Proceeds)|PurchaseOfProp|Capital(Expend))/.test(k)).filter(k=>Object.values((j.facts['us-gaap']||j.facts['ifrs-full'])[k].units)[0].at(-1).end>'2026').slice(0,9).join())}return o}));const f=await seen.get(c);items[s].got=NOW;if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
+    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>{const o=company(j.facts);if((o?.ni==null||o.fcf==null)&&big(s)&&dbg++<45){const G=j.facts['us-gaap']||j.facts['ifrs-full']||{},z=t=>Object.entries(G[t]?.units||{}).map(([u,l])=>u+' '+l.slice(-2).map(x=>x.start+'>'+x.end)).join();console.log('look',s,o?.ni,o?.cfo,o?.fcf,'|',T.cfo.concat(T.cap).filter(t=>G[t]).map(t=>t+' '+z(t)).join('; ').slice(0,700),'|',Object.keys(G).filter(k=>/capital(expend|add)|propertyplant.*(purchas|acqui|addition)|additionsto/i.test(k)).slice(0,8).join())}return o}));const f=await seen.get(c);items[s].got=NOW;if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
     await wait(Math.max(0,700-(Date.now()-t)))}};
   await Promise.all([one(),one(),one(),one()]);console.log('with filings',ok,'missing',miss.length,miss.slice(0,40).join(' '));
   let n=0,bad=0;for(let k=0;k<=60;k++){const d=day(Date.now()+k*DAY-5*36e5),w=new Date(d+'T12:00:00Z').getUTCDay();if(!w||w===6)continue;
