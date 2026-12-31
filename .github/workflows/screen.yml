@@ -1,0 +1,30 @@
+name: Update the stock screen data
+# Runs at about 4 AM Pacific, Monday to Friday.
+on:
+  schedule:
+    - cron: '37 11 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/screen.mjs, .github/workflows/screen.yml]
+permissions:
+  contents: write
+concurrency:
+  group: screen
+  cancel-in-progress: true
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/screen.mjs screen.json
+      # The file lives on its own "screen" branch as a single commit.
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan screen
+          git rm -rfq --cached .
+          git add -f screen.json
+          git commit -qm 'Update the stock screen data'
+          git push -f origin screen

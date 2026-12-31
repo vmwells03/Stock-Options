@@ -1,0 +1,63 @@
+// Gathers company facts for the "Stocks to watch" screen. GitHub runs this on a schedule (.github/workflows/screen.yml).
+// Company size and list: Nasdaq's stock list. Profit, cash flow, debt and revenue: SEC filings. Earnings dates: Nasdaq's calendar.
+// Prices and options are not gathered here. The page reads those live with the visitor's own Alpaca keys.
+import fs from 'node:fs';
+const DAY=864e5,wait=ms=>new Promise(r=>setTimeout(r,ms)),day=t=>new Date(t).toISOString().slice(0,10),days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY);
+async function get(url,headers={},tries=3){
+  for(let i=1;;i++){let why;try{const r=await fetch(url,{headers:{'User-Agent':'covered-call-check-site/1.0',Accept:'application/json',...headers},signal:AbortSignal.timeout(40000)});if(r.ok)return await r.json();why=r.status;if(r.status===404||r.status===403)throw Object.assign(Error(why),{stop:1})}catch(e){if(e.stop)throw e;why=e.message}
+    if(i>=tries)throw Error(why);await wait(2500*i)}
+}
+// All reported values for the first tag names that have data, newest first. One currency per company.
+function facts(F,tags,cur){
+  let best=[];for(const t of tags){const u=F['us-gaap']?.[t]?.units||F['ifrs-full']?.[t]?.units;const l=u&&(u[cur]||[]);if(!l?.length)continue;const m=new Map();for(const x of l)m.set((x.start||'')+x.end,x);const a=[...m.values()].sort((x,y)=>x.end<y.end?1:-1);if(!best.length||days(best[0].end,a[0].end)>40)best=a}
+  return best;
+}
+// Trailing 12 months = last full year + this year so far - same part of last year.
+export function trailing(l){
+  const len=x=>days(x.start,x.end),yr=l.filter(x=>x.start&&len(x)>=350&&len(x)<=380);if(!yr.length)return null;
+  const calc=(A)=>{const y=l.filter(x=>x.start&&x.end>A.end&&Math.abs(days(A.end,x.start))<=7&&len(x)<350).sort((a,b)=>a.end<b.end?1:-1)[0];if(!y)return{v:A.val,end:A.end};
+    const p=l.find(x=>x.start&&Math.abs(days(A.start,x.start))<=7&&Math.abs(len(x)-len(y))<=8);return p?{v:A.val+y.val-p.val,end:y.end}:{v:A.val,end:A.end}};
+  const now=calc(yr[0]),B=yr.find(x=>Math.abs(days(x.end,yr[0].end)-365)<=10);let prev=null;
+  if(B){const y=l.filter(x=>x.start&&Math.abs(days(yr[0].start,x.start))<=7&&len(x)<350&&Math.abs(days(x.end,now.end)-365)<=10)[0];
+    if(now.end===yr[0].end)prev=B.val;else if(y){const p=l.find(x=>x.start&&Math.abs(days(B.start,x.start))<=7&&Math.abs(len(x)-len(y))<=8);if(p)prev=B.val+y.val-p.val}}
+  return{...now,prev:prev??null,yr:yr[0].val,yrPrev:B?.val??null};
+}
+const T={
+  ni:['NetIncomeLoss','ProfitLoss','NetIncomeLossAvailableToCommonStockholdersBasic','ProfitLossAttributableToOwnersOfParent'],
+  cfo:['NetCashProvidedByUsedInOperatingActivities','NetCashProvidedByUsedInOperatingActivitiesContinuingOperations','CashFlowsFromUsedInOperatingActivities'],
+  cap:['PaymentsToAcquirePropertyPlantAndEquipment','PaymentsToAcquireProductiveAssets','PaymentsForCapitalImprovements','PaymentsToAcquireOtherPropertyPlantAndEquipment','PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities','PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets'],
+  rev:['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','RevenueFromContractWithCustomerIncludingAssessedTax','RevenuesNetOfInterestExpense','SalesRevenueNet','Revenue','RevenueFromContractsWithCustomers'],
+  debt:['DebtLongtermAndShorttermCombinedAmount','LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities','LongTermDebt','Borrowings'],
+  debtN:['LongTermDebtNoncurrent','LongTermDebtAndCapitalLeaseObligations','LongtermBorrowings','SeniorNotes','NoncurrentPortionOfNoncurrentBorrowings'],debtC:['LongTermDebtCurrent','DebtCurrent','LongTermDebtAndCapitalLeaseObligationsCurrent','ShorttermBorrowings','CurrentPortionOfNoncurrentBorrowings'],
+  cash:['CashAndCashEquivalentsAtCarryingValue','CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents','CashAndCashEquivalents'],eq:['StockholdersEquity','StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest','EquityAttributableToOwnersOfParent','Equity'],
+};
+export function company(F){
+  const cnt={};for(const g of['us-gaap','ifrs-full'])for(const t of T.ni.concat(T.rev))for(const u in F[g]?.[t]?.units||{}){const e=F[g][t].units[u].at(-1)?.end||'';if(/^[A-Z]{3}$/.test(u)&&e>(cnt[u]||''))cnt[u]=e}
+  const cur=Object.keys(cnt).sort((a,b)=>cnt[a]<cnt[b]?1:a==='USD'?-1:1)[0];if(!cur)return null;
+  const f=k=>facts(F,T[k],cur),ni=trailing(f('ni')),cfo=trailing(f('cfo')),cap=trailing(f('cap')),rev=trailing(f('rev')),o={cur};
+  const fresh=x=>x&&days(x.end,day(Date.now()))<500,near=(a,ref)=>a[0]&&Math.abs(days(a[0].end,ref))<200?a[0].val:null;
+  if(fresh(ni)){o.ni=ni.v;o.end=ni.end}if(fresh(cfo)){o.cfo=cfo.v;if(fresh(cap)&&Math.abs(days(cap.end,cfo.end))<200)o.fcf=cfo.v-Math.abs(cap.v)}
+  if(fresh(rev)&&rev.v>0){o.rev=rev.v;const a=rev.prev??rev.yrPrev,b=rev.prev!=null?rev.v:rev.yr;if(a>0)o.g=b/a-1}
+  const ref=o.end||day(Date.now()),d=near(f('debt'),ref),n=near(f('debtN'),ref),c=near(f('debtC'),ref);o.debt=n!=null?Math.max(n+(c||0),d||0):d;o.cash=near(f('cash'),ref);o.eq=near(f('eq'),ref);
+  for(const k in o)if(o[k]==null)delete o[k];else if(typeof o[k]==='number')o[k]=k==='g'?+o[k].toFixed(4):Math.round(o[k]);return o;
+}
+if(process.argv[2]){
+  const items={};
+  for(const x of['nasdaq','nyse'])for(const r of await get(`https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/${x}/${x}_full_tickers.json`)){
+    const s=r.symbol.trim().replace('/','.'),px=+String(r.lastsale).replace(/[$,]/g,''),cap=+r.marketCap;
+    if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||!(cap>=7e9)||!(px>=12)||/\b(warrants?|rights?|units?|preferred|notes|debentures?|ETF|ETN|fund)\b|depositary shares.*(interest|series)|%/i.test(r.name))continue;
+    items[s]={n:r.name,ex:x==='nyse'?'NYSE':'Nasdaq',sh:Math.round(cap/px),sec:r.sector,ind:r.industry};
+  }
+  const syms=Object.keys(items);console.log('companies',syms.length);
+  const cik=new Map(Object.values(await get('https://www.sec.gov/files/company_tickers.json')).map(x=>[x.ticker.replace('-','.'),String(x.cik_str).padStart(10,'0')]));
+  let ok=0,miss=[],i=0;const seen=new Map();
+  const one=async()=>{while(i<syms.length){const s=syms[i++],c=cik.get(s),t=Date.now();if(!c){miss.push(s);continue}
+    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>company(j.facts)));const f=await seen.get(c);if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
+    await wait(Math.max(0,700-(Date.now()-t)))}};
+  await Promise.all([one(),one(),one(),one()]);console.log('with filings',ok,'missing',miss.length,miss.slice(0,40).join(' '));
+  let n=0,bad=0;for(let k=0;k<=60;k++){const d=day(Date.now()+k*DAY-5*36e5),w=new Date(d+'T12:00:00Z').getUTCDay();if(!w||w===6)continue;
+    try{const j=await get('https://api.nasdaq.com/api/calendar/earnings?date='+d,{'Accept-Language':'en-US'},2);for(const r of j.data?.rows||[]){const o=items[r.symbol?.replace('/','.')];if(o&&!o.er){o.er=d;o.et=/pre/.test(r.time)?'before open':/after/.test(r.time)?'after close':'';n++}}}catch(e){bad++;if(bad===1)console.log('calendar',e.message);if(bad>5)break}await wait(400)}
+  console.log('earnings dates',n,'failed days',bad);
+  if(ok<200)throw Error('Too little data, so the last good file stays in place.');
+  fs.writeFileSync(process.argv[2],JSON.stringify({at:Date.now(),cal:bad<=5,items}));
+}
