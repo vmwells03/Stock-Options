@@ -9,7 +9,9 @@ on:
     paths: [scripts/profiles.mjs, .github/workflows/profiles.yml]
 permissions:
   contents: write
-concurrency: profiles
+concurrency:
+  group: profiles
+  cancel-in-progress: true
 jobs:
   profiles:
     runs-on: ubuntu-latest

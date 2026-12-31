@@ -6,7 +6,7 @@ const UA={'User-Agent':'covered-call-check-site/1.0 (weekly company profile job)
 const NAMED={amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' ',ndash:'–',mdash:'—'};
 const text=h=>h.replace(/<(style|sup)[\s\S]*?<\/\1>/g,'').replace(/<[^>]*>/g,'').replace(/&(#x?[0-9a-f]+|[a-z]+);/gi,(m,e)=>e[0]==='#'?String.fromCodePoint(/^#x/i.test(e)?parseInt(e.slice(2),16):+e.slice(1)):NAMED[e]??m).replace(/\s+/g,' ').trim();
 async function get(url,tries=4){
-  for(let i=1;;i++){try{const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(60000)});if(r.ok)return await r.json();if(i>=tries)throw Error(r.status+' '+url.slice(0,90));await wait((+r.headers.get('retry-after')||5*i)*1000)}catch(e){if(i>=tries)throw e;await wait(3000*i)}}
+  for(let i=1;;i++){try{const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(60000)});const j=r.ok?await r.json():null;if(j&&!j.error)return j;const why=j?j.error.code:r.status,ra=+r.headers.get('retry-after')||0;console.log('retry',why,ra,url.slice(8,40));if(i>=tries)throw Error(why);await wait(Math.min(ra||4*i,30)*1000)}catch(e){if(i>=tries)throw e;await wait(3000*i)}}
 }
 const wiki=q=>get('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({format:'json',formatversion:'2',maxlag:'5',...q}));
 const words=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ');
@@ -29,7 +29,7 @@ export function describe(x){
 }
 if(process.argv[2]){
   const P={};const sets=await Promise.all(['nasdaq','nyse','amex'].map(x=>get(`https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/${x}/${x}_full_tickers.json`)));
-  for(const x of sets.flat()){const s=x.symbol.trim().replace(/[/^-]/g,'.');if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||/\b(warrants?|rights?|units?|preferred|notes|debentures?)\b/i.test(x.name)||/blank check/i.test(x.industry))continue;P[s]={name:x.name,s:x.sector&&x.sector!=='Miscellaneous'?x.sector:'',i:x.industry||'',n:1}}
+  for(const x of sets.flat()){const s=x.symbol.trim().replace(/[/^-]/g,'.');if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||/\b(warrants?|rights?|units?|preferred|notes|debentures?)\b/i.test(x.name)||/blank check/i.test(x.industry))continue;P[s]={name:x.name,s:x.sector&&x.sector!=='Miscellaneous'?x.sector:'',i:x.industry||'',n:1,cap:+x.marketCap||0}}
   console.log('stocks',Object.keys(P).length);
   // S&P lists give the standard sector and the exact Wikipedia page.
   for(const page of['List of S&P 500 companies','List of S&P 400 companies','List of S&P 600 companies']){
@@ -49,8 +49,10 @@ if(process.argv[2]){
     console.log('wikidata',j.results.bindings.length,'used',k);
   }catch(e){console.log('wikidata skipped:',e.message)}
   for(const s in P)if(!P[s].w){P[s].w=short(P[s].name);P[s].guess=1}
-  const titles=[...new Set(Object.values(P).map(o=>o.w).filter(Boolean))],X=new Map();
-  for(let i=0;i<titles.length;i+=20){
+  // Largest companies first, and stop after 12 minutes. Guessed names are tried only for companies worth $200 million or more.
+  const titles=[...new Set(Object.values(P).filter(o=>!o.guess||o.cap>=2e8).sort((a,b)=>(b.cap||0)-(a.cap||0)).map(o=>o.w).filter(Boolean))],X=new Map(),until=Date.now()+12*6e4;console.log('pages to read',titles.length);
+  for(let i=0;i<titles.length&&Date.now()<until;i+=20){
+    if(i%400===0)console.log('read',i,X.size,new Date().toISOString());
     const j=await wiki({action:'query',prop:'extracts|pageprops',ppprop:'disambiguation',exintro:'1',explaintext:'1',exlimit:'20',redirects:'1',titles:titles.slice(i,i+20).join('|')}).catch(e=>(console.log(e.message),null));
     const q=j?.query;if(q){const to=new Map([...(q.normalized||[]),...(q.redirects||[])].map(x=>[x.from,x.to])),pg=new Map((q.pages||[]).map(p=>[p.title,p]));
       for(const t of titles.slice(i,i+20)){let u=t;for(let n=0;n<4&&to.has(u);n++)u=to.get(u);const p=pg.get(u);if(p?.extract&&!p.pageprops)X.set(t,p)}}
