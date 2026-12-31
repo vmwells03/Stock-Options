@@ -6,7 +6,7 @@ const UA={'User-Agent':'covered-call-check-site/1.0 (weekly company profile job)
 const NAMED={amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' ',ndash:'–',mdash:'—'};
 const text=h=>h.replace(/<(style|sup)[\s\S]*?<\/\1>/g,'').replace(/<[^>]*>/g,'').replace(/&(#x?[0-9a-f]+|[a-z]+);/gi,(m,e)=>e[0]==='#'?String.fromCodePoint(/^#x/i.test(e)?parseInt(e.slice(2),16):+e.slice(1)):NAMED[e]??m).replace(/\s+/g,' ').trim();
 async function get(url,tries=4){
-  for(let i=1;;i++){try{const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(60000)});const j=r.ok?await r.json():null;if(j&&!j.error)return j;const why=j?j.error.code:r.status,ra=+r.headers.get('retry-after')||0;console.log('retry',why,ra,url.slice(8,40));if(i>=tries)throw Error(why);await wait(Math.min(ra||4*i,30)*1000)}catch(e){if(i>=tries)throw e;await wait(3000*i)}}
+  for(let i=1;;i++){try{const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(60000)});const j=r.ok?await r.json():null;if(j&&!j.error)return j;const why=j?j.error.code:r.status,ra=+r.headers.get('retry-after')||0;console.log('retry',why,ra,url.slice(8,40));if(i>=tries)throw Error(why);await wait(Math.min(ra?ra+1:4*i,120)*1000)}catch(e){if(i>=tries)throw e;await wait(3000*i)}}
 }
 const wiki=q=>get('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({format:'json',formatversion:'2',maxlag:'5',...q}));
 const words=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ');
@@ -19,12 +19,12 @@ export function sentences(t){
   for(let m;(m=re.exec(t));){const before=t.slice(from,m.index);if(/(?:^|[\s(.])(?:[A-Z]|Inc|Corp|Co|Ltd|Bros|St|Mr|Mrs|Dr|Jr|Sr|No|vs|Cos|approx|est|lit|S\.A|N\.V|U\.S|U\.K|d\.b\.a|P\.L\.C)$/.test(before))continue;out.push(t.slice(from,m.index+m[0].trimEnd().length));from=re.lastIndex}
   if(t.slice(from).trim())out.push(t.slice(from).trim());return out;
 }
-const DOES=/\b(provid|manufactur|produc|sell|develop|offer|operat|design|market|distribut|deliver|speciali|serv|own|mak|best known|known for|focus|engag|suppl|invest|explor|business|segments|brands)\w*/i,ABOUT=/\b(company|corporation|bank|manufacturer|provider|retailer|firm|conglomerate|chain|trust|business|brand|airline|insurer|producer|developer|operator|utility|partnership|holding|multinational|platform|publisher|service|organization|supplier|distributor|maker|startup|subsidiary|group|restaurant|broker\w*|contractor|studio|network|carrier|marketplace|franchis\w+|enterprise)\b/i;
+const DOES=/\b(provides?|manufactures?|produces?|sells?|develops?|offers?|operates?|designs?|markets?|distributes?|delivers?|specializ\w+|serves?|makes?|known for|focus(es|ed) on|supplies|invests?|engages?|brands|products (include|are)|services include|divisions|segments)\b/i,ABOUT=/\b(company|corporation|bank|manufacturer|provider|retailer|firm|conglomerate|chain|trust|business|brand|airline|insurer|producer|developer|operator|utility|partnership|holding|multinational|platform|publisher|service|organization|supplier|distributor|maker|startup|subsidiary|group|restaurant|broker\w*|contractor|studio|network|carrier|marketplace|franchis\w+|enterprise)\b/i;
 export function describe(x){
   const t=x.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g,'').replace(/\s+([,.;])/g,'$1').replace(/\s+/g,' ').trim(),s=sentences(t);
-  if(!s.length||!ABOUT.test(s[0])||/may refer to|refers to/.test(s[0])||s[0].length<30)return'';
-  const rest=s.slice(1,6),HIST=/\b(founded|headquarter|was (established|incorporated|formed)|as of|ranked|fortune|listed on|traded|largest .* by|CEO|acquired|merged|lawsuit|criticiz)/i;
-  const second=rest.find(y=>DOES.test(y)&&!HIST.test(y))||'';
+  if(!s.length||!ABOUT.test(s[0])||/may refer to|refers to|^In /.test(s[0])||s[0].length<30)return'';
+  const rest=s.slice(1,6),HIST=/\b(founded|headquartered|headquarters|was (established|incorporated|formed)|as of|ranked|fortune|listed on|traded|largest .* by|CEO|acquired|merged|lawsuit|criticiz|death|trades|market capitali|performance|declin|regulatory|prompted|years|share of|patents|personally|stock exchange|shareholders|had|was|were)\b/i;
+  const fit=rest.filter(y=>DOES.test(y)&&!HIST.test(y)&&y.length<=320),second=fit.find(y=>!/\balso\b/.test(y))||fit[0]||'';
   const d=[s[0],second].filter(Boolean).join(' ');return d.length>520?s[0].slice(0,520):d;
 }
 if(process.argv[2]){
@@ -49,8 +49,8 @@ if(process.argv[2]){
     console.log('wikidata',j.results.bindings.length,'used',k);
   }catch(e){console.log('wikidata skipped:',e.message)}
   for(const s in P)if(!P[s].w){P[s].w=short(P[s].name);P[s].guess=1}
-  // Largest companies first, and stop after 12 minutes. Guessed names are tried only for companies worth $200 million or more.
-  const titles=[...new Set(Object.values(P).filter(o=>!o.guess||o.cap>=2e8).sort((a,b)=>(b.cap||0)-(a.cap||0)).map(o=>o.w).filter(Boolean))],X=new Map(),until=Date.now()+12*6e4;console.log('pages to read',titles.length);
+  // Largest companies first, and stop after 25 minutes. A later run keeps what an earlier one found. Guessed names are tried only for companies worth $200 million or more.
+  const titles=[...new Set(Object.values(P).filter(o=>!o.guess||o.cap>=2e8).sort((a,b)=>(b.cap||0)-(a.cap||0)).map(o=>o.w).filter(Boolean))],X=new Map(),until=Date.now()+25*6e4;console.log('pages to read',titles.length);
   for(let i=0;i<titles.length&&Date.now()<until;i+=20){
     if(i%400===0)console.log('read',i,X.size,new Date().toISOString());
     const j=await wiki({action:'query',prop:'extracts|pageprops',ppprop:'disambiguation',exintro:'1',explaintext:'1',exlimit:'20',redirects:'1',titles:titles.slice(i,i+20).join('|')}).catch(e=>(console.log(e.message),null));
@@ -58,12 +58,13 @@ if(process.argv[2]){
       for(const t of titles.slice(i,i+20)){let u=t;for(let n=0;n<4&&to.has(u);n++)u=to.get(u);const p=pg.get(u);if(p?.extract&&!p.pageprops)X.set(t,p)}}
     await wait(250);
   }
-  const out={};let d=0,g=0;
+  const old={};for(const l of'ABCDEFGHIJKLMNOPQRSTUVWXYZ')Object.assign(old,await fetch(`https://raw.githubusercontent.com/vmwells03/Stock-Options/profiles/profiles/${l}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})));
+  const out={};let d=0,g=0,kept=0;
   for(const s in P){const o=P[s],p=X.get(o.w);let t=p?describe(p.extract):'';
     if(t&&o.guess){const a=key(o.name),z=key(p.title+' '+t.slice(0,160)),first=sentences(p.extract)[0]||'';if(!a[0]||!z.includes(a[0])||(a[1]&&!z.includes(a[1])&&a[1].length>3&&!key(short(o.name)).slice(1).every(w=>z.includes(w)))||/\b(was an?|were|defunct|former)\b/.test(first.slice(0,120)))t=''}
-    const r={};if(t){r.d=t;r.p=p.title;d++;if(o.guess)g++}if(o.s){r.s=o.s;if(o.i)r.i=o.i;if(o.n)r.n=1}
+    const r={};if(t){r.d=t;r.p=p.title;d++;if(o.guess)g++}else if(!p&&old[s]?.d){r.d=old[s].d;r.p=old[s].p;kept++}if(o.s){r.s=o.s;if(o.i)r.i=o.i;if(o.n)r.n=1}
     if(r.d||r.s)(out[s[0]]??={})[s]=r}
-  console.log('described',d,'of',Object.keys(P).length,'from name match',g);
+  console.log('described',d,'of',Object.keys(P).length,'from name match',g,'kept from before',kept);
   if(d<1000)throw Error('Too few descriptions, so the last good files stay in place.');
   fs.mkdirSync(process.argv[2],{recursive:true});for(const l in out)fs.writeFileSync(`${process.argv[2]}/${l}.json`,JSON.stringify(out[l]));
 }
