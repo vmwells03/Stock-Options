@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#575b63,#a3b3aa);--line:light-dark(#d9dcdf,#26382e);--soft:light-dark(#f3f5f4,#102118);
---price:light-dark(#0b0b10,#eef5f1);--m50:light-dark(#2a78d6,#5a9ff0);--m200:light-dark(#c2560c,#ee8a45);--good:#00a862;--mid:#f2b705;--bad:#ef6a5b}
+--price:light-dark(#0b0b10,#eef5f1);--m50:light-dark(#2a78d6,#5a9ff0);--m200:light-dark(#c2560c,#ee8a45);--up:light-dark(#007a47,#3ecf8e);--down:light-dark(#c2321f,#ff8a78);--good:#00a862;--mid:#f2b705;--bad:#ef6a5b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.08;margin:0}
@@ -25,6 +25,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 #band .big{font-size:clamp(34px,6vw,60px);margin:6px 0 12px}#band p{font-size:18px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:26px;border-top:1.5px solid currentColor;padding-top:16px}
 .stats b{display:block;font:500 28px/1.15 "Space Grotesk",sans-serif}.stats small,small{font-size:14px}.stats span{display:block;font-weight:600}
+.perfnum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:10px}#pp{font-size:clamp(34px,5vw,52px)}#pch{font-size:20px;font-weight:600}.up{color:var(--up)}.down{color:var(--down)}
+#rg{gap:4px;margin:14px 0 6px}#rg button{background:none;color:var(--ink);border-color:transparent;padding:0 clamp(8px,2.4vw,16px);font-weight:600}#rg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#perfc{height:clamp(260px,42vw,400px)}#pst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:16px 0 0}#pst div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:9px 0;border-bottom:1px solid var(--line)}#pst dt{color:var(--mute)}#pst dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 ul.f{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 34px}
@@ -54,12 +57,15 @@ td button{min-height:36px}
 <main>
 <div id="band" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
 <div class="w" id="out" hidden>
+<section id="perf"><h2 id="ph">Stock performance</h2><div class="perfnum"><span class="big" id="pp"></span><span id="pch"></span></div>
+<div class="row" id="rg" role="group" aria-label="Time range"></div>
+<div class="tip" id="ptip"></div><svg id="perfc" role="img" aria-label="Stock price over the chosen time range"></svg><dl id="pst"></dl></section>
 <section><h2>Red flags</h2><ul class="f" id="flags"></ul>
 <div id="news" style="margin-top:24px" hidden><b>Latest headlines</b><ul id="nl" style="margin:6px 0 0;padding-left:20px"></ul></div><div style="margin-top:24px"><b>Check these yourself before you trade.</b> <span class="mute">This page cannot see the earnings date or the company's debt and profit figures.</span><div class="row" id="links"></div></div></section>
 <section><h2>Calls you could sell</h2><p class="mute">Per 100 shares, using the bid price, which is what a buyer was offering. Check the live price at Fidelity before you place an order.</p>
 <div class="row"><label for="ex">Expiration</label><select id="ex"></select></div><div class="scroll"><table id="calls"></table></div>
 <p class="mute" style="margin-top:12px"><small>Chance of being called is the option's delta, a rough market estimate. Annualized assumes you could repeat the same trade all year, which you may not be able to.</small></p></section>
-<section class="two"><div><h2>Price trend, past year</h2><p id="trendtxt"></p><div class="key"><span><i style="background:var(--price)"></i>Price</span><span><i style="background:var(--m50)"></i>50-day average</span><span><i style="background:var(--m200)"></i>200-day average</span></div><svg id="pc" role="img" aria-label="Price with 50-day and 200-day averages"></svg><div class="tip mute" id="pt">Hover or tap the chart for values.</div></div>
+<section class="two"><div><h2>Trend against its averages, past year</h2><p id="trendtxt"></p><div class="key"><span><i style="background:var(--price)"></i>Price</span><span><i style="background:var(--m50)"></i>50-day average</span><span><i style="background:var(--m200)"></i>200-day average</span></div><svg id="pc" role="img" aria-label="Price with 50-day and 200-day averages"></svg><div class="tip mute" id="pt">Hover or tap the chart for values.</div></div>
 <div><h2>Implied volatility</h2><p id="ivtxt"></p><div class="row"><button class="q" id="ivb">Compare with the past year</button></div><svg id="ic" role="img" aria-label="Implied volatility by expiration"></svg><div class="tip mute" id="it"></div></div></section>
 </div>
 <div class="w"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
@@ -136,10 +142,10 @@ async function alpacaSource(sym){
     alp('data','/v2/stocks/snapshots',{symbols:sym,feed:'iex'}).catch(()=>null)]);
   const cj=conv(bars[sym]),spy=conv(bars.SPY);if(cj.s!=='ok')return{cj};
   // Use the newest regular-hours trade as today's price. Its volume covers one exchange only, so it is left out.
-  const lt=(snap?.snapshots||snap)?.[sym]?.latestTrade;let priced=null;
+  const lt=(snap?.snapshots||snap)?.[sym]?.latestTrade;let priced=null,pushed=false;
   if(lt?.p>0){const w=Date.parse(lt.t),hm=nyTime.format(w),day=iso(w/1000),last=iso(cj.t.at(-1));
     if(hm>='09:30'&&hm<'16:00'&&day>=last){priced=w;if(day===last){const i=cj.c.length-1;cj.c[i]=lt.p;cj.h[i]=Math.max(cj.h[i],lt.p);cj.l[i]=Math.min(cj.l[i],lt.p);if(day===today)cj.v[i]=null}
-      else{cj.t.push(w/1000);for(const k of'ohlc')cj[k].push(lt.p);cj.v.push(null)}}}
+      else{pushed=true;cj.t.push(w/1000);for(const k of'ohlc')cj[k].push(lt.p);cj.v.push(null)}}}
   const px=cj.c.at(-1),f={expiration_date_gte:shift(today,7),expiration_date_lte:shift(today,70),strike_price_gte:(px*.7).toFixed(2),strike_price_lte:(px*1.4).toFixed(2)};
   const sn={},oi=new Map();let gotOi=true;
   const[,,ca,nw]=await Promise.all([pages('data',`/v1beta1/options/snapshots/${encodeURIComponent(sym)}`,{...f,feed:'indicative',limit:1000},j=>Object.assign(sn,j.snapshots||{})),
@@ -152,7 +158,20 @@ async function alpacaSource(sym){
     const vb=x.dailyBar;out.push({k:+m[6]/1000,call:m[5]==='C',exp,dte:Math.round((Date.parse(exp)-Date.parse(today))/DAY),bid:q.bp||0,ask:q.ap||0,iv:x.impliedVolatility??null,delta:x.greeks?.delta??null,oi:oi.get(k)||0,vol:vb&&iso(Date.parse(vb.t)/1000)>=iso(cj.t.at(-1))?vb.v:0,spot:px,at})}
   const on=qt?iso(qt/1000):today;out.forEach(r=>r.on=on);
   const divs=(ca?.corporate_actions?.cash_dividends||[]).filter(x=>x.symbol===sym&&x.ex_date).map(x=>({d:x.ex_date,amt:+x.rate})).sort((a,b)=>a.d<b.d?-1:1);
-  return{cj,rj:conv(raw[sym]),spy:spy.s==='ok'?spy:null,rows:out,live:{oneEx,priced,qt,gotOi:gotOi&&oi.size>0,divs,news:(nw?.news||[]).filter(x=>(x.symbols||[]).length<=4)}};
+  return{cj,rj:conv(raw[sym]),spy:spy.s==='ok'?spy:null,rows:out,live:{oneEx,pushed,priced,qt,gotOi:gotOi&&oi.size>0,divs,news:(nw?.news||[]).filter(x=>(x.symbols||[]).length<=4)}};
+}
+
+// Bars for the performance graph: 5-minute, 30-minute or weekly. Prices are adjusted for splits, not dividends.
+async function rangeBars(sym,range){
+  const now=Date.now(),today=iso(now/1000),all=range==='All',from=all?'2016-01-01':shift(today,range==='1D'?-6:-11);
+  if(src==='alp'&&keys){
+    const out=[],q={symbols:sym,timeframe:all?'1Week':range==='1D'?'5Min':'30Min',start:from,end:new Date(now-17*6e4).toISOString(),adjustment:'split',feed:'sip',limit:10000};
+    const go=()=>pages('data','/v2/stocks/bars',q,j=>out.push(...(j.bars?.[sym]||[])));
+    try{await go()}catch(e){if(e.status!==403)throw e;q.feed='iex';out.length=0;await go()}
+    return out.map(x=>({t:Date.parse(x.t),c:x.c}));
+  }
+  const j=await api(`/stocks/candles/${all?'W':range==='1D'?5:30}/${encodeURIComponent(sym)}/?from=${from}&to=${shift(today,1)}&adjustsplits=true${all?'&adjustdividends=false':''}`);
+  return j.s==='ok'?j.t.map((t,i)=>({t:t*1000,c:j.c[i]})):[];
 }
 
 // Volatility at the stock price: average call and put, interpolated between the two nearest strikes.
@@ -242,6 +261,10 @@ function analyze(sym,cj,rj,ch,spy,live){
     else if(A.div.next&&A.best&&A.div.next>A.date&&A.div.next<=shift(A.best,7))flag('note',`Dividend likely around ${nice(A.div.next)}`,`The last one was about ${usd(A.div.list.at(-1).amt)} a share. If your call is in the money the day before, the buyer may take your shares early to collect it.`)}
   const bn=(live?.news||[]).filter(x=>/lawsuit|probe|investigat|subpoena|fraud|bankrupt|restat|recall|delist|short.seller|downgrade|cuts? (guidance|outlook|forecast)|offering|merger|acqui|takeover|buyout/i.test(x.headline));
   if(bn.length)flag('note',`${bn.length} recent ${bn.length>1?'headlines':'headline'} to read first`,'Picked by keyword from the past three weeks, for example: '+bn[0].headline);
+  // Split-adjusted daily closes for the graph. The trend checks above use closes adjusted for dividends too.
+  const D=rj?.s==='ok'?rj:cj;A.daily=D.t.map((t,i)=>({d:iso(t),c:D.c[i]}));if(A.daily.at(-1).d===A.date)A.daily.at(-1).c=px;else if(A.daily.at(-1).d<A.date)A.daily.push({d:A.date,c:px});
+  A.yhi=Math.max(px,...D.h);A.ylo=Math.min(px,...D.l);const vs=cj.v.filter(x=>x!=null).slice(-20);
+  A.day={prev:A.daily.at(-2)?.c,v:live?.oneEx||!vs.length?null:mean(vs),...(live?.pushed?{}:{o:cj.o[n-1],h:cj.h[n-1],l:cj.l[n-1]})};
   const sev=l=>A.flags.filter(f=>f.lv===l).length;A.bad=sev('bad');A.mid=sev('mid');
   A.v=A.bad?'bad':A.mid>=3?'mid':'good';A.flags.sort((a,b)=>'bad mid note'.indexOf(a.lv)-'bad mid note'.indexOf(b.lv));return A;
 }
@@ -267,11 +290,58 @@ function show(A){
   const S=encodeURIComponent(A.sym),l=A.sym.toLowerCase();
   $('links').innerHTML=[['Earnings date',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/earnings`],['Dividend dates',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/dividend-history`],['News and financials',`https://finance.yahoo.com/quote/${S}`],['Company filings',`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${S}&type=8-K`]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
   const N=(A.live?.news||[]).slice(0,5);$('news').hidden=!N.length;$('nl').innerHTML=N.map(x=>`<li>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>`:esc(x.headline)} <span class="mute">${esc(nice(iso(Date.parse(x.created_at)/1000)))}</span></li>`).join('');
+  const big=v=>v==null?'–':v>=1e9?(v/1e9).toFixed(1)+' billion':v>=1e6?(v/1e6).toFixed(1)+' million':num(v),q=A.day,u=x=>x==null?'–':usd(x);
+  $('ph').textContent=`${nm||A.sym} stock performance`;$('pst').innerHTML=[['Open',u(q.o)],['Previous close',u(q.prev)],['Day high',u(q.h)],['Day low',u(q.l)],['52-week high',u(A.yhi)],['52-week low',u(A.ylo)],['20-day average volume',big(q.v)],['Beta',A.beta==null?'–':A.beta.toFixed(2)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');perf();
   $('ex').innerHTML=A.exps.map(x=>`<option value="${x.exp}"${x.exp===A.best?' selected':''}>${nice(x.exp,1)}, ${x.dte} days${x.exp===A.best?' (suggested)':''}</option>`).join('');calls();
   const a=A.s50.at(-1),b=A.s200.at(-1);
   $('trendtxt').textContent=`${usd(A.px)} now, between a low of ${usd(A.lo)} and a high of ${usd(A.hi)}.`+(a?` The 50-day average is ${usd(a)}`+(b?` and the 200-day is ${usd(b)}.`:'.'):'');
   $('ivb').hidden=!A.iv||!!A.live;$('ivb').disabled=false;$('ivb').textContent='Compare with the past year'+(tok?' (uses about 12 of 100 daily credits)':'');
   A.hist=A.live?null:store.get('iv-'+A.sym+A.date,null);draw();
+}
+const RANGES={'1D':'today','5D':'over 5 days','1M':'over 1 month','6M':'over 6 months','1Y':'over 1 year','All':'all time'};
+let range=store.get('range','1Y');if(!RANGES[range])range='1Y';
+$('rg').innerHTML=Object.keys(RANGES).map(k=>`<button type="button" data-r="${k}">${k}</button>`).join('');
+$('rg').onclick=e=>{const k=e.target.dataset?.r;if(k){range=k;store.set('range',k);perf()}};
+const day=t=>iso(t/1000),clockET=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+function monthsBack(d,m){const[y,mo,da]=d.split('-').map(Number),x=new Date(Date.UTC(y,mo-1-m,1)),last=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate();x.setUTCDate(Math.min(da,last));return x.toISOString().slice(0,10)}
+// Returns the points to draw and the price the change is measured from.
+async function series(A,k){
+  const D=A.daily,noon=d=>Date.parse(d+'T17:00:00Z');
+  if(k==='1M'||k==='6M'||k==='1Y'){const from=monthsBack(A.date,k==='1M'?1:k==='6M'?6:12),pts=D.filter(x=>x.d>=from).map(x=>({t:noon(x.d),c:x.c}));return{pts,base:pts[0]?.c,note:'start of the period'}}
+  let b=await rangeBars(A.sym,k);
+  if(k==='All'){if(b.length)b[b.length-1]={t:noon(A.date),c:A.px};return{pts:b,base:b[0]?.c,note:'start of the period'}}
+  b=b.filter(x=>{const h=nyTime.format(x.t);return h>='09:30'&&h<'16:00'});
+  const days=[...new Set(b.map(x=>day(x.t)))].slice(k==='1D'?-1:-5),first=days[0];
+  const pts=b.filter(x=>day(x.t)>=first),w=A.live?.priced,z=pts.at(-1);
+  if(z&&w&&day(w)===day(z.t)&&w>z.t)pts.push({t:w,c:A.px});else if(z&&day(z.t)===A.date)z.c=A.px;
+  return{pts,base:D.filter(x=>x.d<first).at(-1)?.c??pts[0]?.c,note:'previous close',day:first};
+}
+async function perf(){
+  const A=cur,k=range;if(!A)return;
+  $('rg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===k));
+  A.perf??={};if(!A.perf[k]){$('ptip').textContent='Loading';$('perfc').style.opacity=.35;
+    try{const S=await series(A,k);if(S.pts.length<2)throw Error('No prices are available for this time range.');A.perf[k]=S}
+    catch(e){if(cur===A&&range===k){A.shown=null;$('perfc').innerHTML='';$('perfc').style.opacity=1;$('pch').textContent='';$('ptip').textContent=e.message}return}}
+  if(cur!==A||range!==k)return;$('perfc').style.opacity=1;A.shown=k;drawPerf();
+}
+function drawPerf(){
+  const A=cur,k=A?.shown;if(!k)return;const{pts,base,note,day:d1}=A.perf[k],z=pts.at(-1),ch=z.c-base,up=ch>=0,intra=k==='1D'||k==='5D',cl=up?'var(--up)':'var(--down)';
+  const span=k==='1D'?(d1===day(Date.now())?'today':'on '+nice(d1)):k==='All'?'since '+nice(day(pts[0].t),1):RANGES[k];
+  $('pp').textContent=usd(z.c);$('pch').className=up?'up':'down';$('pch').textContent=`${up?'▲ +':'▼ −'}${usd(Math.abs(ch)).slice(1)} (${up?'+':'−'}${pct(Math.abs(ch/base),2)}) ${span}`;
+  const lab=p=>intra?`${nice(day(p.t))}, ${clockET(p.t)} ET`:(k==='All'?'Week of ':'')+nice(day(p.t),1),idle=`The dashed line is the ${note}, ${usd(base)}. Hover or tap for values.`;$('ptip').textContent=idle;
+  const svg=$('perfc'),W=svg.clientWidth||600,H=svg.clientHeight||340,l=4,rr=66,t=14,b=28,n=pts.length,v=pts.map(p=>p.c);
+  let lo=Math.min(base,...v),hi=Math.max(base,...v);const pad=(hi-lo)*.07||hi*.01;lo=Math.max(0,lo-pad);hi+=pad;
+  const X=i=>l+(W-l-rr)*i/(n-1),Y=c=>t+(H-t-b)*(1-(c-lo)/(hi-lo)),raw=(hi-lo)/5,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=raw),dg=st>=1&&st%1===0?0:2;let h='';
+  const ty=Y(z.c);for(let g=Math.ceil(lo/st)*st;g<=hi;g+=st){h+=`<line x1="${l}" x2="${W-rr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/>`;if(Math.abs(Y(g)-ty)>18)h+=`<text x="${W-rr+8}" y="${Y(g)+4}">${g.toLocaleString('en-US',{minimumFractionDigits:dg,maximumFractionDigits:dg})}</text>`}
+  // Label the first point of each hour, day, month or year, skipping any that would touch.
+  const unit=p=>{const d=day(p.t);return k==='1D'?nyTime.format(p.t).slice(0,2):k==='5D'?d:k==='1M'?d:k==='All'?d.slice(0,4):d.slice(0,7)},txt=p=>{const d=day(p.t);return k==='1D'?clockET(p.t).replace(':00',''):k==='5D'||k==='1M'?nice(d):k==='All'?d.slice(0,4):new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short'})};
+  let at=-99;pts.forEach((p,i)=>{if(i&&unit(p)===unit(pts[i-1]))return;if(!i&&k!=='5D')return;if(k==='1D'&&!nyTime.format(p.t).endsWith(':00'))return;const x=X(i);if(x-at<58||x>W-rr-24||x<(i?24:0))return;at=x;h+=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-b}" stroke="var(--line)"/><text x="${x}" y="${H-7}" text-anchor="${i?'middle':'start'}">${txt(p)}</text>`});
+  const path=pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.c).toFixed(1)}`).join(' ');
+  h+=`<defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${cl}" stop-opacity=".32"/><stop offset="1" stop-color="${cl}" stop-opacity=".02"/></linearGradient></defs><polygon fill="url(#pg)" points="${l},${H-b} ${path} ${X(n-1)},${H-b}"/><line x1="${l}" x2="${W-rr}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--mute)" stroke-dasharray="5 5"/><polyline fill="none" stroke="${cl}" stroke-width="2" stroke-linejoin="round" points="${path}"/>
+  <rect x="${W-rr+2}" y="${ty-12}" width="${rr-2}" height="24" rx="3" fill="${cl}"/><text x="${W-rr/2+1}" y="${ty+4.5}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${z.c.toFixed(2)}</text><g class="x" visibility="hidden"><line y1="${t}" y2="${H-b}" stroke="var(--mute)"/><circle r="5" fill="${cl}" stroke="var(--bg)" stroke-width="2"/></g>`;
+  svg.innerHTML=h;
+  svg.onpointermove=svg.onpointerdown=e=>{const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-svg.getBoundingClientRect().left-l)/(W-l-rr)*(n-1)))),g=svg.querySelector('.x'),q=pts[i],c=q.c/base-1;g.setAttribute('visibility','visible');g.setAttribute('transform',`translate(${X(i)} 0)`);g.lastElementChild.setAttribute('cy',Y(q.c));$('ptip').textContent=`${lab(q)}: ${usd(q.c)}, ${c>=0?'up':'down'} ${pct(Math.abs(c),2)} from the ${note}`};
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse'){svg.querySelector('.x')?.setAttribute('visibility','hidden');$('ptip').textContent=idle}};
 }
 function calls(){
   const A=cur,ex=A.exps.find(x=>x.exp===$('ex').value);if(!ex){$('calls').innerHTML='<tr><td>No calls to show.</td></tr>';return}
@@ -390,7 +460,7 @@ $('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('k
 $('kx').onclick=()=>{keys=null;store.set('alpaca',null);keyui()};
 $('ex').onchange=calls;$('ivb').onclick=history;$('clr').onclick=()=>{store.set('list',[]);compare()};
 $('ct').onclick=e=>{const s=e.target.dataset?.s;if(s){check(s);scrollTo(0,0)}};
-const ro=new ResizeObserver(()=>draw());ro.observe($('out'));
+const ro=new ResizeObserver(()=>{draw();drawPerf()});ro.observe($('out'));
 keyui();loadBook();compare();check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
 }
 </script></body></html>
