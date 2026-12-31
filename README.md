@@ -4,7 +4,7 @@ A small website with three pages: market news, a covered call checker, and a tra
 
 ## Home
 
-Market prices, top stories, options news, your stocks and the day's biggest moves. It needs free Alpaca keys, loads fresh each time you open it, and updates every 5 minutes while open.
+Market prices, top stories, options news, your stocks and the day's biggest moves. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices, your stocks and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. The stock photos are in `photos/`.
 
 ## Check a stock
 

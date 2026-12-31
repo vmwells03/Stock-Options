@@ -6,8 +6,7 @@ const FEEDS=[
   ['CNBC',cnbc(100003114)],['CNBC',cnbc(20910258)],['CNBC',cnbc(15839069)],['CNBC',cnbc(15839135),'earnings'],
   ['MarketWatch','https://feeds.content.dowjones.io/public/rss/mw_topstories'],['MarketWatch','https://feeds.content.dowjones.io/public/rss/mw_marketpulse'],
   ['Nasdaq',nasdaq('Options'),'options'],['Nasdaq',nasdaq('Markets')],['Nasdaq',nasdaq('Earnings'),'earnings'],
-  ['Yahoo Finance','https://finance.yahoo.com/news/rssindex'],
-  ['BBC','https://feeds.bbci.co.uk/news/business/rss.xml'],['The Guardian','https://www.theguardian.com/us/business/rss'],
+  ['BBC','https://feeds.bbci.co.uk/news/business/rss.xml'],
   ['NPR','https://feeds.npr.org/1006/rss.xml'],['Federal Reserve','https://www.federalreserve.gov/feeds/press_monetary.xml'],
 ];
 const NAMED={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rsquo:'’',lsquo:'‘',ldquo:'“',rdquo:'”',ndash:'–',mdash:'—',hellip:'…'};
