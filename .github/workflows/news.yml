@@ -1,0 +1,28 @@
+name: Update the news
+# Runs every day at about 5 AM, 9 AM, 1 PM and 5 PM Pacific (one hour later in summer).
+on:
+  schedule:
+    - cron: '17 1,13,17,21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/news.mjs, .github/workflows/news.yml]
+permissions:
+  contents: write
+concurrency: news
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/news.mjs news.json
+      # The stories live on their own "news" branch as a single commit, so main keeps only real changes to the site.
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan news
+          git rm -rfq --cached .
+          git add -f news.json
+          git commit -qm 'Update the news'
+          git push -f origin news
