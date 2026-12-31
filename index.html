@@ -86,6 +86,7 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <p class="mute" style="padding:18px 0;border-top:1px solid var(--line);max-width:none"><small>Headlines come from CNBC, MarketWatch, Nasdaq, BBC, NPR, the Federal Reserve and, with Alpaca keys, Benzinga. The list from the web updates several times a day. The page picks and sorts stories by topic and time, not by an editor. Many photos are general stock pictures that do not show the event in the story (<a href="photos/CREDITS.md">photo credits</a>). Market prices are funds that follow each market, such as SPY for the S&amp;P 500, and run about 15 minutes behind. This is not financial advice.</small></p></div></div>
 <div id="band" class="chk" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
 <div class="w chk" id="out" hidden>
+<section id="about" hidden><h2 id="ah"></h2><p id="ad" style="font-size:18px"></p><p id="as"></p><p class="mute" id="ac" style="margin:0"></p></section>
 <section id="perf"><h2 id="ph">Stock performance</h2><div class="perfnum"><span class="big" id="pp"></span><span id="pch"></span></div>
 <div class="row" id="rg" role="group" aria-label="Time range"></div>
 <div class="tip" id="ptip"></div><svg id="perfc" role="img" aria-label="Stock price over the chosen time range"></svg><dl id="pst"></dl></section>
@@ -326,12 +327,25 @@ function show(A){
   $('links').innerHTML=[['Earnings date',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/earnings`],['Dividend dates',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/dividend-history`],['News and financials',`https://finance.yahoo.com/quote/${S}`],['Company filings',`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${S}&type=8-K`]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
   const N=(A.live?.news||[]).slice(0,5);$('news').hidden=!N.length;$('nl').innerHTML=N.map(x=>`<li>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>`:esc(x.headline)} <span class="mute">${esc(nice(iso(Date.parse(x.created_at)/1000)))}</span></li>`).join('');
   const big=v=>v==null?'–':v>=1e9?(v/1e9).toFixed(1)+' billion':v>=1e6?(v/1e6).toFixed(1)+' million':num(v),q=A.day,u=x=>x==null?'–':usd(x);
-  $('ph').textContent=`${nm||A.sym} stock performance`;$('pst').innerHTML=[['Open',u(q.o)],['Previous close',u(q.prev)],['Day high',u(q.h)],['Day low',u(q.l)],['52-week high',u(A.yhi)],['52-week low',u(A.ylo)],['20-day average volume',big(q.v)],['Beta',A.beta==null?'–':A.beta.toFixed(2)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');perf();
+  $('ph').textContent=`${nm||A.sym} stock performance`;$('pst').innerHTML=[['Open',u(q.o)],['Previous close',u(q.prev)],['Day high',u(q.h)],['Day low',u(q.l)],['52-week high',u(A.yhi)],['52-week low',u(A.ylo)],['20-day average volume',big(q.v)],['Beta',A.beta==null?'–':A.beta.toFixed(2)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');perf();about(A.sym,nm);
   $('ex').innerHTML=A.exps.map(x=>`<option value="${x.exp}"${x.exp===A.best?' selected':''}>${nice(x.exp,1)}, ${x.dte} days${x.exp===A.best?' (suggested)':''}</option>`).join('');calls();
   const a=A.s50.at(-1),b=A.s200.at(-1);
   $('trendtxt').textContent=`${usd(A.px)} now, between a low of ${usd(A.lo)} and a high of ${usd(A.hi)}.`+(a?` The 50-day average is ${usd(a)}`+(b?` and the 200-day is ${usd(b)}.`:'.'):'');
   $('ivb').hidden=!A.iv||!!A.live;$('ivb').disabled=false;$('ivb').textContent='Compare with the past year'+(tok?' (uses about 12 of 100 daily credits)':'');
   A.hist=A.live?null:store.get('iv-'+A.sym+A.date,null);draw();
+}
+// Company descriptions and sectors, gathered weekly by scripts/profiles.mjs onto the repository's "profiles" branch.
+const PROFILES='https://raw.githubusercontent.com/vmwells03/Stock-Options/profiles/profiles/',profs=new Map();
+async function about(sym,nm){
+  $('about').hidden=true;const l=sym[0];if(!/[A-Z]/.test(l))return;
+  if(!profs.has(l))profs.set(l,fetch(PROFILES+l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{profs.delete(l);return null}));
+  const all=await profs.get(l);if(cur?.sym!==sym||!all)return;
+  const x=Object.hasOwn(all,sym)?all[sym]:{},fund=!x.d&&!x.s&&/\b(ETF|ETN|fund|SPDR|iShares|ProShares|Vanguard|Invesco|Direxion)\b/i.test(nm||'');
+  $('ah').textContent='About '+(nm||sym);
+  $('ad').textContent=x.d||(fund?'This is a fund that holds a mix of investments, not a single company, so it does not belong to one sector.':'No description was found for this company.');
+  $('as').innerHTML=x.s?`<b>Sector:</b> ${esc(x.s)}${x.i&&x.i!==x.s?`. <b>Industry:</b> ${esc(x.i)}`:''}`:'';$('as').hidden=!x.s;
+  $('ac').innerHTML=x.d?`<small>Description from <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.p.replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>, shortened (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>).${x.n?' Sector from Nasdaq, which can differ from other sites.':''}</small>`:'';
+  $('about').hidden=false;
 }
 const RANGES={'1D':'today','5D':'over 5 days','1M':'over 1 month','6M':'over 6 months','1Y':'over 1 year','All':'all time'};
 let range=store.get('range','1Y');if(!RANGES[range])range='1Y';

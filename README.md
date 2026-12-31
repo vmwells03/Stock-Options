@@ -19,6 +19,8 @@ Type a company name or stock ticker to see option liquidity, implied volatility,
 
 Apple (AAPL) works as an example without a key.
 
+Company descriptions come from Wikipedia and sectors from the S&P lists there or from Nasdaq's stock list. GitHub refreshes them every Sunday (`scripts/profiles.mjs`) and keeps them on the `profiles` branch.
+
 ## My options
 
 The **My options** page tracks calls and puts you have sold. Add trades on the page. Trades are saved only in your browser, and you can save and restore a backup file. Do not add backups to this repository.
