@@ -12,7 +12,7 @@ Searches NYSE and Nasdaq for covered call ideas and scores them out of 100. The 
 
 ## Check a stock
 
-Type a company name or stock ticker to see option liquidity, implied volatility, price trend, beta, red flags and calls you could sell, with a verdict on whether the stock suits covered calls.
+Type a company name or stock ticker to see option liquidity, implied volatility, price trend, beta, other warnings and calls you could sell, with a score out of 100 and a rating (Good, Medium or Poor fit) for covered calls. The scoring rules are in `fit.js` and can be adjusted on the page.
 
 ## Use it
 
@@ -35,4 +35,4 @@ Type your keys into the page only. They are saved in your browser and are not pa
 
 ## Good to know
 
-The verdict cutoffs are rules of thumb and are listed on the page under "How the verdict works". The page does not know earnings dates. Check live prices with your broker. This is not financial advice.
+The score is explained on the page under "How the score works". It has not been backtested and does not predict results. Check live prices with your broker. This is not financial advice.

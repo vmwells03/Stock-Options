@@ -20,9 +20,10 @@ button.q{flex:0 1 auto;background:none;color:var(--ink);border-color:var(--mute)
 :focus-visible{outline:3px solid var(--m50);outline-offset:2px}a{color:inherit}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
 #keybox ol{margin:0 0 12px;padding-left:22px;max-width:70ch}.kf{max-width:720px}#keybox{flex-basis:100%}#keybox[open]{padding-bottom:8px}
-#mtab{font-size:15px}#mtab td,#mtab th{padding-right:10px}#band{background:var(--soft);transition:background .2s}#band.good{background:var(--good)}#band.mid{background:var(--mid)}#band.bad{background:var(--bad)}
-#band.good,#band.mid,#band.bad{color:#0b0b10}#band .w{padding-top:34px;padding-bottom:30px}
-#band .big{font-size:clamp(34px,6vw,60px);margin:6px 0 12px}#band p{font-size:18px}
+#mtab{font-size:15px}#mtab td,#mtab th{padding-right:10px}#band{--c:var(--mute);padding:24px 0 6px}#band.good{--c:var(--up)}#band.mid{--c:light-dark(#8a6100,#f2c230)}#band.bad{--c:var(--down)}.card{border:1px solid var(--line);border-radius:16px;padding:24px clamp(16px,3vw,32px) 28px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 20px}#verdict{font-size:clamp(24px,3vw,32px)}#who{color:var(--mute);margin-top:6px}#pill{flex:none;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg));border-radius:99px;padding:4px 14px;font-weight:600}
+#num{font:600 clamp(52px,7vw,76px)/1 "Space Grotesk",sans-serif;color:var(--c);margin:18px 0 14px;font-variant-numeric:tabular-nums}#num small{font-size:.5em}#fbar{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--w),var(--soft) var(--w));margin-bottom:20px}#why{font-size:18px}#lims p{max-width:80ch}
+#terms{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}#terms button{background:none;color:var(--ink);border-color:var(--mute);font-weight:500;display:flex;gap:8px;align-items:baseline;padding:8px 14px}#terms button b{font-size:18px}#terms button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#ffr{display:block;max-width:none}fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 4px;margin:0}legend{font-weight:600;padding:0 8px 0 0}#frate h3{font:500 21px/1.2 "Space Grotesk",sans-serif;margin:0 0 8px}#frate ul{margin:0;padding-left:20px}#frate li{margin:4px 0}.tag.na{background:#cfd8d3}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:26px;border-top:1.5px solid currentColor;padding-top:16px}
 .stats b{display:block;font:500 28px/1.15 "Space Grotesk",sans-serif}.stats small,small{font-size:14px}.stats span{display:block;font-weight:600}
 .perfnum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:10px}#pp{font-size:clamp(34px,5vw,52px)}#pch{font-size:20px;font-weight:600}.up{color:var(--up)}.down{color:var(--down)}
@@ -92,14 +93,19 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <div class="more" id="hw"></div>
 <div class="front low"><div><h3>Options news</h3><div id="ho"></div></div><div><h3>My watchlist</h3><form id="wf"><input id="wt" role="combobox" aria-expanded="false" aria-controls="wsug" aria-autocomplete="list" aria-label="Add a company to your watchlist" placeholder="Add a company" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button>Add</button><ul id="wsug" role="listbox" aria-label="Matching companies" hidden></ul></form><p id="wm" role="status" class="mute" style="margin:0;font-size:14px"></p><div id="hy"></div></div><div><h3>Biggest moves</h3><div id="hm"></div></div></div>
 <p class="mute" style="padding:18px 0;border-top:1px solid var(--line);max-width:none"><small>Headlines come from CNBC, MarketWatch, Nasdaq, BBC, NPR, the Federal Reserve and, with Alpaca keys, Benzinga. The list from the web updates several times a day. The page picks and sorts stories by topic and time, not by an editor. Many photos are general stock pictures that do not show the event in the story (<a href="photos/CREDITS.md">photo credits</a>). Market prices are funds that follow each market, such as SPY for the S&amp;P 500, and run about 15 minutes behind. This is not financial advice.</small></p></div></div>
-<div id="band" class="chk" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
+<div id="band" class="chk"><div class="w"><div class="card"><div class="chead"><div aria-live="polite"><h2 id="verdict" style="margin:0">Checking Apple as an example</h2><div id="who">Loading</div></div><span id="pill" hidden></span></div><div id="num" hidden></div><div id="fbar" hidden></div><p id="why"></p><div id="lims"></div><p id="diag" hidden></p><div id="terms" role="group" aria-label="Score by days until the call expires"></div><div id="cats"></div></div></div></div>
 <div class="w chk" id="out" hidden>
+<section id="frate" style="border:0"><h2>At a glance</h2><dl class="dl" id="fdl"></dl>
+<div class="two" style="margin-top:28px"><div><h3>What helps the score</h3><ul id="fup"></ul></div><div><h3>What hurts it, and what to watch</h3><ul id="fdown"></ul></div></div>
+<div id="fbest" style="margin-top:28px"><h3>Best-scoring calls</h3><div class="scroll"><table id="ftab"></table></div><div id="fcalc" style="margin-top:26px"></div></div>
+<p class="mute" style="margin-top:18px;max-width:85ch"><small id="fsrc"></small></p>
+<details><summary>Change the scoring rules</summary><form id="ffr"></form><div class="row"><button class="q" type="button" id="ffx">Reset to my original rules</button></div></details></section>
 <section id="about" hidden><h2 id="ah"></h2><p id="ad" style="font-size:18px"></p><p id="as"></p><p class="mute" id="ac" style="margin:0"></p></section>
 <section id="perf"><h2 id="ph">Stock performance</h2><div class="perfnum"><span class="big" id="pp"></span><span id="pch"></span></div>
 <div class="row" id="rg" role="group" aria-label="Time range"></div>
 <div class="tip" id="ptip"></div><svg id="perfc" role="img" aria-label="Stock price over the chosen time range"></svg><dl id="pst"></dl></section>
-<section><h2>Red flags</h2><ul class="f" id="flags"></ul>
-<div id="news" style="margin-top:24px" hidden><b>Latest headlines</b><ul id="nl" style="margin:6px 0 0;padding-left:20px"></ul></div><div style="margin-top:24px"><b>Check these yourself before you trade.</b> <span class="mute">This page cannot see the earnings date or the company's debt and profit figures.</span><div class="row" id="links"></div></div></section>
+<section><h2>Other things to check</h2><p class="mute">These do not change the score.</p><ul class="f" id="flags"></ul>
+<div id="news" style="margin-top:24px" hidden><b>Latest headlines</b><ul id="nl" style="margin:6px 0 0;padding-left:20px"></ul></div><div style="margin-top:24px"><b>Check these yourself before you trade.</b> <span class="mute">Earnings dates can move, and company figures come from the latest filing, which can be months old.</span><div class="row" id="links"></div></div></section>
 <section><h2>Calls you could sell</h2><p class="mute">Per 100 shares, using the bid price, which is what a buyer was offering. Check the live price at Fidelity before you place an order.</p>
 <div class="row"><label for="ex">Expiration</label><select id="ex"></select></div><div class="scroll"><table id="calls"></table></div>
 <p class="mute" style="margin-top:12px"><small>Chance of being called is the option's delta, a rough market estimate. Annualized assumes you could repeat the same trade all year, which you may not be able to.</small></p></section>
@@ -120,17 +126,17 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <section><p class="mute"><small>Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can restore it here or on another device. Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p><div class="row"><button class="q" id="mexp">Save a backup</button><button class="q" id="mimp">Restore a backup</button><input type="file" id="mfile" accept=".csv" hidden aria-label="Backup file"></div><p id="bmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section></div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <div class="w chk"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
-<section><details><summary>How the verdict works</summary>
-<p>These cutoffs are common rules of thumb, not proven limits. They are a starting point for your own judgment.</p>
-<p><b>Poor fit</b> means at least one serious flag. <b>Mixed</b> means three or more watch items. Otherwise it is a <b>good fit</b>.</p>
-<p><b>Liquidity</b> looks at calls 20 to 60 days out with a delta of 0.15 to 0.45. Good is a typical bid-ask gap of 8% or less with 2,000 or more open contracts. Weak is a gap above 20% or fewer than 200 open contracts.</p>
-<p><b>Implied volatility</b> is the 30-day at-the-money level. Above 60% is a watch item and above 80% is serious. It is also a watch item when it sits well below how much the stock has really moved, or when the balanced call pays under 0.5% a month.</p>
-<p><b>Trend</b> is serious when the price is under its 200-day average and the 50-day is under the 200-day. A fall of 35% from the year's high is also serious, and 20% is a watch item.</p>
-<p><b>Beta</b> compares daily moves with SPY over the past year. Above 1.8 is a watch item.</p>
-<p><b>Event pricing</b> means options jump in price between two expirations. That is often earnings, but the page infers it and does not know the date. <b>Dividend dates</b> are estimated from past payments.</p></details>
+<section><details><summary>How the score works</summary>
+<p>A score of 75 or more is a good fit, 50 to 74 is a medium fit, and below 50 is a poor fit. Company quality is worth 30 points, premium yield 25, volatility 20, price trend 15 and options liquidity 10. Every cutoff is listed under "Change the scoring rules", where you can change it.</p>
+<p><b>Which call is scored.</b> For about 7, 14 and 30 days, the page scores each call above the stock price with a delta of 0.20 to 0.30 and keeps the best. The main score is the best of the three.</p>
+<p><b>Price trend.</b> Strongly bearish means the price is below its 200-day average, the 50-day average is below the 200-day, and the stock is down 10% or more in three months. Strongly bullish means up more than 20% in three months. Sideways means within 8% either way.</p>
+<p><b>Poor fit no matter the points.</b> The company looks financially distressed, or no covered call can be traded. Distressed means it owes more than it owns while losing money, or it is losing money with less than 12 months of cash at its current spending.</p>
+<p><b>Held at medium.</b> Earnings come before the call expires, the bid-ask gap is over 15%, the trend is strongly bearish, or at least two recent headlines mention serious trouble such as fraud, an investigation or a cut forecast. The page finds these by keyword, so read them yourself.</p>
+<p><b>Missing numbers</b> earn no points and are listed. If the company figures, volatility or price history are missing, the page gives no rating.</p></details>
 <p class="mute" style="margin-top:14px"><small>With MarketData.app's free plan, all prices are from the last finished trading day. With Alpaca's free plan: stock trades from the IEX exchange, daily history from all exchanges, option prices from an indicative feed that estimates the real quotes, and open contracts from the prior day. The Apple example uses MarketData.app. Check live prices with your broker. For personal research only. This is not financial advice.</small></p></section></div>
 </main>
 <script src="ideas.js"></script>
+<script src="fit.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),API='https://api.marketdata.app/v1',DAY=864e5;
@@ -165,7 +171,7 @@ async function mdSource(sym){
   const cj=await candles(sym);if(cj.s!=='ok')return{cj};
   const date=iso(cj.t.at(-1)),sp=store.get('spy',null);
   const spy=!tok?null:sym==='SPY'?cj:sp?.date===date?sp.j:candles('SPY').then(j=>{if(j.s!=='ok')return null;const x={t:j.t,c:j.c};store.set('spy',{date:iso(j.t.at(-1)),j:x});return x}).catch(()=>null);
-  const[rj,ch,sj]=await Promise.all([candles(sym,'&adjustdividends=false').catch(()=>null),chain(sym,date,'dte=7-70'),spy]);
+  const[rj,ch,sj]=await Promise.all([candles(sym,'&adjustdividends=false').catch(()=>null),chain(sym,date,'dte=4-70'),spy]);
   return{cj,rj,spy:sj,rows:rows(ch)};
 }
 async function alp(host,path,q){
@@ -198,7 +204,7 @@ async function alpacaSource(sym){
   if(lt?.p>0){const w=Date.parse(lt.t),hm=nyTime.format(w),day=iso(w/1000),last=iso(cj.t.at(-1));
     if(hm>='09:30'&&hm<'16:00'&&day>=last){priced=w;if(day===last){const i=cj.c.length-1;cj.c[i]=lt.p;cj.h[i]=Math.max(cj.h[i],lt.p);cj.l[i]=Math.min(cj.l[i],lt.p);if(day===today)cj.v[i]=null}
       else{pushed=true;cj.t.push(w/1000);for(const k of'ohlc')cj[k].push(lt.p);cj.v.push(null)}}}
-  const px=cj.c.at(-1),f={expiration_date_gte:shift(today,7),expiration_date_lte:shift(today,70),strike_price_gte:(px*.7).toFixed(2),strike_price_lte:(px*1.4).toFixed(2)};
+  const px=cj.c.at(-1),f={expiration_date_gte:shift(today,4),expiration_date_lte:shift(today,70),strike_price_gte:(px*.7).toFixed(2),strike_price_lte:(px*1.4).toFixed(2)};
   const sn={},oi=new Map();let gotOi=true;
   const[,,ca,nw]=await Promise.all([pages('data',`/v1beta1/options/snapshots/${encodeURIComponent(sym)}`,{...f,feed:'indicative',limit:1000},j=>Object.assign(sn,j.snapshots||{})),
     pages('paper-api','/v2/options/contracts',{...f,underlying_symbols:sym,limit:10000},j=>(j.option_contracts||[]).forEach(x=>oi.set(x.symbol,+x.open_interest||0))).catch(()=>{gotOi=false}),
@@ -279,7 +285,7 @@ function analyze(sym,cj,rj,ch,spy,live){
   // options
   const exps=[...new Set(ch.map(r=>r.exp))].sort();
   A.exps=exps.map(e=>{const rs=ch.filter(r=>r.exp===e);return{exp:e,dte:rs[0].dte,iv:atm(rs,spot),calls:rs.filter(r=>r.call)}});
-  A.term=A.exps.filter(x=>x.iv);A.iv=iv30(A.term);
+  A.term=A.exps.filter(x=>x.iv&&x.dte>=7);A.iv=iv30(A.term);
   const near=ch.filter(r=>r.call&&r.dte>=20&&r.dte<=60&&r.delta>=.15&&r.delta<=.45&&r.ask>0);
   if(!ch.length){A.checks.liq={lv:'bad',name:'No options found'};flag('bad','No options found for this stock','You cannot sell covered calls on it.')}
   else{
@@ -303,7 +309,7 @@ function analyze(sym,cj,rj,ch,spy,live){
     let ev=null;const w=A.term,fri=w.filter(x=>x.dte>=7&&new Date(x.exp+'T12:00:00Z').getUTCDay()===5),u=fri;let top=0;
     for(let i=1;i<u.length;i++){const a=u[i-1],b=u[i],f=(b.iv**2*b.dte-a.iv**2*a.dte)/(b.dte-a.dte);j=f>0?Math.sqrt(f)/a.iv:0;if(j>1.3&&j>top&&Math.sqrt(f)>a.iv+.06){top=j;ev={a,b}}}
     A.ev=ev;
-    if(ev){const hit=ev.b.exp<=A.best;flag('mid','Options hint at a big event coming',`Volatility steps up between the ${nice(ev.a.exp)} and ${nice(ev.b.exp)} expirations, which is often earnings. ${hit?'That is before the suggested call expires.':'The suggested '+nice(A.best)+' expiration ends before that window closes.'} Confirm the date.`)}
+    if(ev){flag('mid','Options hint at a big event coming',`Volatility steps up between the ${nice(ev.a.exp)} and ${nice(ev.b.exp)} expirations, which is often earnings. Confirm the date.`)}
     else if(w.length>1&&w[0].iv>w[1].iv*1.25)flag('mid','Options hint at a big event very soon',`The ${nice(w[0].exp)} options are priced for unusually large moves. Check for earnings or news.`);
   }
   if(rj?.s==='ok'){const m=new Map(rj.t.map((t,i)=>[iso(t),rj.c[i]])),k=d.map((x,i)=>i).filter(i=>m.has(d[i]));A.div=dividends(k.map(i=>d[i]),k.map(i=>c[i]),k.map(i=>m.get(d[i])));
@@ -317,34 +323,27 @@ function analyze(sym,cj,rj,ch,spy,live){
   const D=rj?.s==='ok'?rj:cj;A.daily=D.t.map((t,i)=>({d:iso(t),c:D.c[i]}));if(A.daily.at(-1).d===A.date)A.daily.at(-1).c=px;else if(A.daily.at(-1).d<A.date)A.daily.push({d:A.date,c:px});
   A.yhi=Math.max(px,...D.h);A.ylo=Math.min(px,...D.l);const vs=cj.v.filter(x=>x!=null).slice(-20);
   A.day={prev:A.daily.at(-2)?.c,v:live?.oneEx||!vs.length?null:mean(vs),...(live?.pushed?{}:{o:cj.o[n-1],h:cj.h[n-1],l:cj.l[n-1]})};
-  const sev=l=>A.flags.filter(f=>f.lv===l).length;A.bad=sev('bad');A.mid=sev('mid');
-  A.v=A.bad?'bad':A.mid>=3?'mid':'good';A.flags.sort((a,b)=>'bad mid note'.indexOf(a.lv)-'bad mid note'.indexOf(b.lv));return A;
+  // The rating covers trend, volatility, yield and liquidity, so only the other warnings stay in this list.
+  A.flags=A.flags.filter(f=>!/downtrend|^No options|^Options are hard|^Options liquidity|implied volatility \(|^Calls look cheap|^Call income|^High beta|ex-dividend/.test(f.t)).map(f=>({...f,lv:f.lv==='bad'?'mid':f.lv}));return A;
 }
 function picks(ex,spot){
   const o=ex.calls.filter(r=>r.k>=spot&&r.bid>0&&r.delta>0),out=[];
   for(const[t,tag]of[[.3,'Balanced'],[.2,'More room to rise'],[.4,'More income']]){if(!o.length)break;const p=o.reduce((a,b)=>Math.abs(b.delta-t)<Math.abs(a.delta-t)?b:a);if(Math.abs(p.delta-t)<.12&&!out.some(x=>x.k===p.k))out.push({...p,tag})}
   return out.sort((a,b)=>a.k-b.k);
 }
-const V={good:'Good fit',mid:'Mixed',bad:'Poor fit'};
+const V={good:'Good fit',mid:'Medium fit',bad:'Poor fit',na:'Insufficient data'};
 function show(A){
-  cur=A;$('band').className=A.v;$('out').hidden=false;
+  cur=A;$('out').hidden=false;
   const clock=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  const nm=book.find(e=>e.s===A.sym)?.n;$('who').textContent=`${nm&&nm.toUpperCase()!==A.sym?nm+' ('+A.sym+')':A.sym}, ${usd(A.px)} ${A.live?.priced?'as of '+clock(A.live.priced):'at the close on '+nice(A.date,1)}. 100 shares cost ${usd(A.px*100,0)}. `+(A.live?(A.live.qt?`Option prices are indicative estimates from ${clock(A.live.qt)}.`:''):`${tok?'':'Example data. '}Option prices are from the ${nice(A.on)} close, not live.`);
-  $('verdict').textContent=V[A.v]+' for covered calls';
-  const lead=A.flags.filter(f=>f.lv===(A.bad?'bad':'mid')).slice(0,3).map(f=>f.t);
-  $('why').textContent=A.v==='good'&&!lead.length?'No warning signs showed up in the price or option data.':(A.v==='good'?'Worth a closer look. Keep in mind: ':'Main reasons: ')+lead.map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x).join('; ')+'.';
-  const st=(h,b,s)=>`<div><span>${h}</span><b>${b}</b><small>${s}</small></div>`;
-  $('stats').innerHTML=st('Option liquidity',A.checks.liq.name,A.spread!=null?`${pct(A.spread)} typical bid-ask gap, ${A.oiT}, ${num(A.ovol)} traded that day`:'No usable prices')
-   +st('Implied volatility',A.iv?pct(A.iv):'Unknown',A.iv&&A.hv?`Stock actually moved at ${pct(A.hv)} over the past month`:'30-day estimate')
-   +st('Price trend',A.checks.trend.name,`${A.r3==null?'':(A.r3>=0?'Up ':'Down ')+pct(Math.abs(A.r3))+' in 3 months, '}${A.r12>=0?'up ':'down '}${pct(Math.abs(A.r12))} over the full chart`)
-   +st('Beta',A.beta==null?(A.live||tok?'Unknown':'Needs key'):A.beta.toFixed(2),A.beta==null?(A.live||tok?'Not enough history to compare':'Add your free key to compare with the market'):A.beta>1.2?'Moves more than the market':A.beta<.8?'Moves less than the market':'Moves about as much as the market');
-  $('flags').innerHTML=A.flags.length?A.flags.map(f=>`<li><span class="tag ${f.lv}">${{bad:'Serious',mid:'Watch',note:'Note'}[f.lv]}</span><b>${esc(f.t)}</b>${esc(f.x)}</li>`).join(''):'<li><span class="tag good">Clear</span><b>None found in the price or option data</b></li>';
+  const nm=book.find(e=>e.s===A.sym)?.n;$('who').textContent=`${usd(A.px)} ${A.live?.priced?'as of '+clock(A.live.priced):'at the close on '+nice(A.date,1)}. 100 shares cost ${usd(A.px*100,0)}. `+(A.live?(A.live.qt?`Option prices are indicative estimates from ${clock(A.live.qt)}.`:''):`${tok?'':'Example data. '}Option prices are from the ${nice(A.on)} close, not live.`);
+  drawFit();
+  $('flags').innerHTML=A.flags.length?A.flags.map(f=>`<li><span class="tag ${f.lv}">${{mid:'Watch',note:'Note'}[f.lv]}</span><b>${esc(f.t)}</b>${esc(f.x)}</li>`).join(''):'<li><span class="tag good">Clear</span><b>None found in the price or option data</b></li>';
   const S=encodeURIComponent(A.sym),l=A.sym.toLowerCase();
   $('links').innerHTML=[['Earnings date',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/earnings`],['Dividend dates',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/dividend-history`],['News and financials',`https://finance.yahoo.com/quote/${S}`],['Company filings',`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${S}&type=8-K`]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
   const N=(A.live?.news||[]).slice(0,5);$('news').hidden=!N.length;$('nl').innerHTML=N.map(x=>`<li>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>`:esc(x.headline)} <span class="mute">${esc(nice(iso(Date.parse(x.created_at)/1000)))}</span></li>`).join('');
   const big=v=>v==null?'–':v>=1e9?(v/1e9).toFixed(1)+' billion':v>=1e6?(v/1e6).toFixed(1)+' million':num(v),q=A.day,u=x=>x==null?'–':usd(x);
   $('ph').textContent=`${nm||A.sym} stock performance`;$('pst').innerHTML=[['Open',u(q.o)],['Previous close',u(q.prev)],['Day high',u(q.h)],['Day low',u(q.l)],['52-week high',u(A.yhi)],['52-week low',u(A.ylo)],['20-day average volume',big(q.v)],['Beta',A.beta==null?'–':A.beta.toFixed(2)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');perf();about(A.sym,nm);
-  $('ex').innerHTML=A.exps.map(x=>`<option value="${x.exp}"${x.exp===A.best?' selected':''}>${nice(x.exp,1)}, ${x.dte} days${x.exp===A.best?' (suggested)':''}</option>`).join('');calls();
+  if(A.F?.best?.c)A.best=A.F.best.c.exp;$('ex').innerHTML=A.exps.map(x=>`<option value="${x.exp}"${x.exp===A.best?' selected':''}>${nice(x.exp,1)}, ${x.dte} days${x.exp===A.best?' (best score)':''}</option>`).join('');calls();
   const a=A.s50.at(-1),b=A.s200.at(-1);
   $('trendtxt').textContent=`${usd(A.px)} now, between a low of ${usd(A.lo)} and a high of ${usd(A.hi)}.`+(a?` The 50-day average is ${usd(a)}`+(b?` and the 200-day is ${usd(b)}.`:'.'):'');
   $('ivb').hidden=!A.iv||!!A.live;$('ivb').disabled=false;$('ivb').textContent='Compare with the past year'+(tok?' (uses about 12 of 100 daily credits)':'');
@@ -446,7 +445,7 @@ async function history(){
 }
 function compare(){
   const L=store.get('list',[]);$('cmp').hidden=!L.length;
-  $('ct').innerHTML='<thead><tr><th>Stock</th><th>Verdict</th><th>Price</th><th>Liquidity</th><th>Implied vol.</th><th>Trend</th><th>Beta</th><th>Income<br>a month</th><th>Flags</th><th>Data from</th></tr></thead><tbody>'+L.map(x=>`<tr><td><button class="q" data-s="${esc(x.s)}">${esc(x.s)}</button></td><td><span class="tag ${esc(x.v)}">${V[x.v]||''}</span></td><td>${usd(+x.p)}</td><td>${esc(x.l)}</td><td>${x.iv?pct(x.iv):'–'}</td><td>${esc(x.t)}</td><td>${x.b==null?'–':(+x.b).toFixed(2)}</td><td>${x.m?pct(x.m,1):'–'}</td><td>${+x.f}</td><td>${esc(nice(x.d))}</td></tr>`).join('')+'</tbody>';
+  $('ct').innerHTML='<thead><tr><th>Stock</th><th>Rating</th><th>Score</th><th>Price</th><th>Implied vol.</th><th>Trend</th><th>Beta</th><th>Liquidity</th><th>Best call<br>yield</th><th>Data from</th></tr></thead><tbody>'+L.map(x=>`<tr><td><button class="q" data-s="${esc(x.s)}">${esc(x.s)}</button></td><td>${'sc'in x?`<span class="tag ${esc(x.v)}">${V[x.v]||''}</span>`:'<span class="mute">Check again</span>'}</td><td>${x.sc??'–'}</td><td>${usd(+x.p)}</td><td>${x.iv?pct(x.iv):'–'}</td><td>${esc(x.t)}</td><td>${x.b==null?'–':(+x.b).toFixed(2)}</td><td>${esc(x.l)}</td><td>${x.y?`${pct(x.y,2)} in ${+x.w} days`:'–'}</td><td>${esc(nice(x.d))}</td></tr>`).join('')+'</tbody>';
 }
 // On an Alpaca failure, try each Alpaca service once and report what answered. Shows only key lengths, never the keys.
 async function diagnose(me){
@@ -456,16 +455,16 @@ async function diagnose(me){
   $('diag').textContent=(a===200&&h!==200?'Your keys work for the Alpaca account but not for its price data. ':a===200?'Your keys are working, so the problem is something else. ':a===401?'Alpaca does not recognize this Key and Secret as a paper account pair. Generate a new pair and paste both. ':'')
    +`Details, safe to share: account ${a}, stock prices ${h}, option prices ${o}, Key ${keys.id.length} characters${/^[AP]K/.test(keys.id)?' starting '+keys.id.slice(0,2):' with an unusual start'}, Secret ${keys.secret.length} characters.`;
 }
+const blank=()=>{$('band').className='chk';$('out').hidden=true;for(const i of['pill','num','fbar'])$(i).hidden=true;for(const i of['terms','cats','lims'])$(i).innerHTML=''};
 async function check(sym){
   sym=sym.trim().toUpperCase();const me=++run;started=true;$('diag').hidden=true;$('t').value=sym;if(sym)asked=sym;main.shut();
-  const fail=(m,k)=>{if(me!==run)return;cur=null;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym||'No ticker';$('verdict').textContent='Could not check this one';$('why').textContent=m;if(k)$('keybox').open=true};
+  const fail=(m,k)=>{if(me!==run)return;cur=null;blank();$('who').textContent=sym||'No ticker';$('verdict').textContent='Could not check this one';$('why').textContent=m;if(k)$('keybox').open=true};
   if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))return fail('No company or ticker matched that. Try part of the company name, or a ticker such as KO.');
-  $('go').disabled=true;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym;$('verdict').textContent='Checking '+sym;$('why').textContent='Getting prices and options.';
+  $('go').disabled=true;blank();$('who').textContent=sym;$('verdict').textContent='Checking '+sym;$('why').textContent='Getting prices and options.';
   try{
     const S=await(src==='alp'&&(keys||sym!=='AAPL')?alpacaSource:mdSource)(sym);if(me!==run)return;
     if(S.cj.s!=='ok'||S.cj.c.length<25)throw Error('No usable price history was found for '+sym+'. Check the spelling.');
-    const A=analyze(sym,S.cj,S.rj,S.rows,S.spy,S.live);show(A);
-    store.set('list',[{s:sym,v:A.v,p:A.px,l:A.checks.liq.name,iv:A.iv,t:A.checks.trend.name,b:A.beta,m:A.mon,f:A.bad+A.mid,d:A.date},...store.get('list',[]).filter(x=>x.s!==sym)].slice(0,30));compare();
+    const A=analyze(sym,S.cj,S.rj,S.rows,S.spy,S.live);A.fx=await fitInput(A,S);if(me!==run)return;term=0;show(A);saveCheck();
   }catch(e){fail(e.message,e.key);if(src==='alp'&&keys&&me===run)diagnose(me)}finally{if(me===run)$('go').disabled=false}
 }
 // Company search. Well-known names are built in, with other names people use for them.
@@ -844,7 +843,7 @@ async function scan(){
           hist[x.s]={d:today,v:Ideas.ivSeries(x.s,p.plan,got).map(z=>Math.round(z.v*1000))}}catch(e){if(e.status===403)blocked=e.message}
         const v=hist[x.s]?.v;x.ivr=v?Ideas.ivRank(v.map(z=>z/1000),x.iv):null;
         say(`Comparing volatility with the past year, ${++done} of ${need.length}.`,.66+.28*done/need.length);
-      });store.set('ivh',hist);
+      });store.set('ivh',{...Object.fromEntries(Object.entries(store.get('ivh',{})).filter(z=>span(z[1].d,today)<7).slice(-60)),...hist});
     }
     if(blocked)notes.push('Your Alpaca account could not read past option trades, so IV rank and percentile are missing and left out of the score.');
     // Step 5: dividends and headlines for companies that could make the list.
@@ -924,6 +923,63 @@ $('it2').onclick=e=>{
   const r=e.target.closest('[data-row]');if(r){openRow=openRow===r.dataset.row?'':r.dataset.row;drawIdeas();$('it2').querySelector(`[data-row="${r.dataset.row}"] .nm`)?.focus({preventScroll:true})}
 };
 new ResizeObserver(()=>{if(openRow&&I)drawIdeaChart(rank(I.list,R,horizon).find(r=>r.x.s===openRow))}).observe($('iw'));
+
+// ---- The suitability rating. The rules are in fit.js. Company figures come from the repository's "screen" branch.
+const FACTDIR='https://raw.githubusercontent.com/vmwells03/Stock-Options/screen/facts/',factFiles=new Map();
+let FR={...Fit.DEFAULTS,...store.get('fit',{})},term=0;
+async function factsOf(sym){
+  const l=sym[0];if(!/[A-Z]/.test(l))return null;
+  if(!factFiles.has(l))factFiles.set(l,fetch(FACTDIR+l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{factFiles.delete(l);return null}));
+  const f=await factFiles.get(l);return f&&{at:f.at,cal:f.cal,x:Object.hasOwn(f.items,sym)?f.items[sym]:null};
+}
+// A year of 30-day volatility, worked out from past option trades. Kept for a week.
+async function ivPast(sym){
+  if(src!=='alp'||!keys)return null;const today=todayET(),old=store.get('ivh',{}),h=old[sym];if(h&&span(h.d,today)<7)return h.v;
+  const raw=[],got={},end=new Date(Date.now()-17*6e4).toISOString(),start=shift(today,-372);
+  await pages('data','/v2/stocks/bars',{symbols:sym,timeframe:'1Day',start,end,adjustment:'raw',feed:'sip',limit:10000},j=>raw.push(...(j.bars?.[sym]||[]).map(b=>({d:iso(Date.parse(b.t)/1000),c:b.c}))));
+  if(raw.length<100)return null;const p=Ideas.ivPlan(sym,raw);
+  for(let i=0;i<p.codes.length;i+=100)await pages('data','/v1beta1/options/bars',{symbols:p.codes.slice(i,i+100).join(),timeframe:'1Day',start,end,limit:10000},j=>{for(const k in j.bars||{})(got[k]??=[]).push(...j.bars[k].map(b=>({d:iso(Date.parse(b.t)/1000),c:b.c})))},30);
+  const v=Ideas.ivSeries(sym,p.plan,got).map(z=>Math.round(z.v*1000));const keep=Object.entries({...store.get('ivh',{}),[sym]:{d:today,v}}).filter(z=>span(z[1].d,today)<7).slice(-140);store.set('ivh',Object.fromEntries(keep));return v;
+}
+// Gathers everything the rating needs for one stock.
+async function fitInput(A,S){
+  const D=S.rj?.s==='ok'?S.rj:S.cj,b=D.t.map((t,i)=>({d:iso(t),h:D.h[i],l:D.l[i],c:D.c[i]}));if(b.at(-1).d===A.date)b.at(-1).c=A.px;else if(b.at(-1).d<A.date)b.push({d:A.date,h:A.px,l:A.px,c:A.px});
+  const[f,v]=await Promise.all([factsOf(A.sym),ivPast(A.sym).catch(()=>null)]),x=f?.x||{},today=A.live?todayET():A.on,nm=book.find(e=>e.s===A.sym)?.n||'',etf=Ideas.ETFS[A.sym]||(!f?.x&&/\b(ETF|ETN|SPDR|iShares|ProShares|Direxion|Vanguard|Invesco)\b/i.test(nm)?nm:'');
+  const calls=S.rows.filter(r=>r.call).map(r=>({k:r.k,exp:r.exp,dte:r.dte,bid:r.bid,ask:r.ask,delta:r.delta,iv:r.iv,oi:A.live&&!A.live.gotOi?null:r.oi,vol:r.vol})),t=Ideas.tech(b,S.spy?.s==='ok'||S.spy?S.spy.t.map((q,i)=>({d:iso(q),c:S.spy.c[i]})):null);
+  if(A.beta!=null)t.beta=A.beta;const iv=Ideas.iv30(calls.filter(c=>c.dte>=4),A.px)??A.iv,vals=v&&v.map(z=>z/1000);
+  const nd=A.live?.divs.find(q=>q.d>today),old=store.get('newsok',{})[A.sym];
+  return{...x,cap:x.sh?x.sh*A.px:null,etf,s:A.sym,px:A.px,t,iv,ivr:Ideas.ivRank(vals,iv),calls,today,er:x.er&&x.er>=today?x.er:null,cal:!!f?.cal,div:nd||null,factsAt:f?.at,factsFail:!f,
+    news:(A.live?.news||[]).filter(n=>Date.now()-Date.parse(n.created_at)<21*DAY).map(n=>({h:text(n.headline),u:/^https:\/\//.test(n.url)?n.url:'',t:Date.parse(n.created_at)})),newsOk:!!old&&span(old,today)<14};
+}
+const fitName={good:'Good fit',mid:'Medium fit',bad:'Poor fit',na:'Insufficient data'},human=s=>esc(s).replace(/\d{4}-\d\d-\d\d/g,m=>nice(m));
+function drawFit(){
+  const A=cur,x=A?.fx;if(!x)return;const F=A.F=Fit.rate(x,FR),view=term&&F.E[term]?F.E[term]:F.best,lv=F.na?'na':view.lv,c=view.c;A.v=F.na?'na':F.best.lv;A.score=F.na?null:F.best.score;
+  const nm=book.find(e=>e.s===A.sym)?.n||(x.n||'').replace(/\s+(Common|Class [A-Z]|Ordinary|American Dep|Depositary|Capital Stock).*$/i,'');
+  $('band').className='chk '+lv;$('verdict').textContent=`${A.sym}${nm&&nm.toUpperCase()!==A.sym?' — '+nm:''}`;$('pill').textContent=fitName[lv];$('pill').hidden=false;
+  $('num').innerHTML=F.na?'–<small>/100</small>':`${view.score}<small>/100</small>`;$('fbar').style.setProperty('--w',F.na?'0%':view.score+'%');$('fbar').hidden=$('num').hidden=false;
+  const lim=[...view.lim].sort((a,b)=>(b[0]==='bad')-(a[0]==='bad')),n=F.crit.join(' and ');
+  $('why').innerHTML=F.na?`There is not enough data to rate this stock. Missing: ${esc(n)}.${x.factsFail?' The company figures could not be loaded, so try again in a few minutes.':''}`:`${c?`${term?`Rated for calls about ${view.w} days out.`:`Rated on its best call: the ${usd(c.k)} strike expiring ${nice(c.exp)}, ${c.dte} days out.`}`:'There is no covered call to rate.'}`;
+  $('lims').innerHTML=F.na?'':lim.map(l=>`<p><span class="tag ${l[0]}">${l[0]==='bad'?'Poor fit':'Limited to Medium'}</span> ${human(l[1])}${l[2]==='news'?' <button class="q" id="nok">I read them, remove this limit</button>':''}</p>`).join('')+(view.held?`<p>Without ${lim.length>1?'these limits':'this limit'}, the points add up to ${Math.round(view.raw)}.</p>`:'');
+  $('terms').innerHTML=F.na?'':[[0,'Best',F.best],...[7,14,30].map(w=>[w,w+' days',F.E[w]])].map(([w,l,e])=>`<button type="button" data-w="${w}" aria-pressed="${w===term||(!term&&!w)||(w===0&&term&&!F.E[term])}"${e?'':' disabled title="No call in your delta range"'}>${l}<b>${e&&(e.c||!w)?e.score:'–'}</b></button>`).join('');
+  $('cats').innerHTML=view.cats.map(k=>`<div class="sb"><b>${k.n}</b><span>${+k.got.toFixed(1)} of ${+k.of.toFixed(1)}</span><i style="--w:${k.of?k.got/k.of*100:0}%"></i><small>${k.p.map(q=>`${esc(q.n)}: ${esc(q.why)} (${+q.got.toFixed(1)} of ${+q.of.toFixed(1)})`).join('. ')}.</small></div>`).join('')+(x.etf?'<p class="mute">This is a fund, so company quality does not apply. The other categories are scaled up to 100.</p>':Fit.bank(x)&&FR.bankFcf?'<p class="mute">Free cash flow is not a useful measure for banks and insurers, so it is left out and the other company points are scaled up to match.</p>':'');
+  const t=x.t,dd=(h,v)=>`<div><dt>${h}</dt><dd>${v}</dd></div>`,e=F.best.c||{};
+  $('fdl').innerHTML=[['Stock price',usd(A.px)],['Cost of 100 shares',usd(A.px*100,0)],['Market value',x.cap?Fit.big(x.cap):'–'],['Implied volatility',pc(x.iv)],['Historical volatility, 1 month',pc(t.hv21)],['IV rank',x.ivr?.rank!=null?x.ivr.rank.toFixed(0):'–'],['IV percentile',x.ivr?x.ivr.pctl.toFixed(0):'–'],['Beta',t.beta==null?'–':t.beta.toFixed(2)],['RSI',t.rsi==null?'–':t.rsi.toFixed(0)],['Price trend',F.trend?.n||'–'],['Option liquidity',A.checks.liq.name],['Next earnings',x.er?nice(x.er)+(x.et?', '+esc(x.et):''):x.cal?'None listed in 60 days':'Unknown'],['Ex-dividend',x.div?nice(x.div.d):A.live?'None announced':'–']].map(z=>dd(...z)).join('');
+  const W=Fit.factors(x,{...F,best:view},FR),li=a=>a.map(s=>`<li>${human(s)}</li>`).join('');
+  $('fup').innerHTML=li(W.up)||'<li>Nothing earned full points.</li>';$('fdown').innerHTML=li([...W.down,...W.warn])||'<li>Nothing took points away.</li>';
+  $('fbest').hidden=!c;if(c){const k=Ideas.calc(A.px,c),neg=n=>`<span class="${n<0?'down':n>0?'up':''}">${sgn(n)}</span>`,top=(term?F.all.filter(q=>q.w===view.w):F.all).slice(0,6);
+    $('ftab').innerHTML=`<thead><tr><th>Call</th><th>Score</th><th>Premium</th><th>Yield</th><th>Delta</th><th>Bid / ask</th><th>Gap</th><th>Open contracts</th><th>Traded</th><th>Break-even</th><th>Most you can make</th></tr></thead><tbody>${top.map(q=>{const z=Ideas.calc(A.px,q.c);return`<tr class="${q.c===c?'pick':''}"><td>${usd(q.c.k)}, ${nice(q.c.exp)}<br><small>${q.c.dte} days</small></td><td>${q.score}</td><td>${usd(z.prem,0)}</td><td>${pc(z.y,2)}</td><td>${q.c.delta.toFixed(2)}</td><td>${q.c.bid.toFixed(2)} / ${q.c.ask.toFixed(2)}</td><td>${pc(z.sp,1)}</td><td>${q.c.oi==null?'–':num(q.c.oi)}</td><td>${num(q.c.vol)}</td><td>${usd(z.be)}</td><td>${usd(z.maxP,0)}</td></tr>`}).join('')}</tbody>`;
+    $('fcalc').innerHTML=`<h3>If you buy 100 shares and sell the ${usd(c.k)} call</h3><dl class="dl">${[['Premium income, at the bid',usd(k.prem,0)],['Premium at the midpoint',usd(k.premMid,0)],['Premium yield',pc(k.y,2)],['Break-even price',usd(k.be)],['Most you can make',usd(k.maxP,0)],['Return if called away',pc(k.called,1)],['Most you can lose (stock goes to $0)',usd(k.maxL,0)],...[[2,'5%'],[1,'10%'],[0,'20%']].map(([i,l])=>[`If the stock falls ${l}`,neg(Math.round(k.vs[i].cc))])].map(z=>dd(...z)).join('')}</dl><p class="mute" style="margin-top:10px"><small>Premium income is the cash you collect. It is not your return, because your shares can gain or lose value at the same time. The figures for a falling stock include both.</small></p>`}
+  const clock=q=>new Date(q).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  $('fsrc').innerHTML=`Stock and option prices: ${A.live?`Alpaca. Not real-time. Option quotes are estimates from its free feed${A.live.qt?', as of '+clock(A.live.qt):''}`:`MarketData.app, from the ${nice(A.on)} close`}. Company figures: SEC filings${x.end?` through ${nice(x.end,1)}`:''}${x.factsAt?', gathered '+clock(x.factsAt):''}. Earnings dates: Nasdaq's calendar, which can change. IV rank and percentile: this page's estimate from a year of past option trades.${F.miss.length?` <b>Missing, and given no points:</b> ${esc(F.miss.join(', '))}.`:''} The score follows fixed rules. It has not been tested against past results, so it does not predict how a trade will turn out.`;
+}
+function drawFitRules(){$('ffr').innerHTML=Fit.FIELDS.map(([h,l])=>`<fieldset><legend>${h}</legend><div class="rules">${l.map(([k,n,c])=>c?`<label class="cb"><input type="checkbox" data-k="${k}"${FR[k]?' checked':''}>${n}</label>`:`<label>${n}<input type="number" step="any" min="0" inputmode="decimal" data-k="${k}" value="${FR[k]}"></label>`).join('')}</div></fieldset>`).join('')}
+const refit=()=>{store.set('fit',FR);drawFit();saveCheck()};
+function saveCheck(){const A=cur;if(!A?.fx)return;store.set('list',[{s:A.sym,v:A.v,sc:A.score,p:A.px,l:A.checks.liq.name,iv:A.fx.iv,t:A.F.trend?.n||'–',b:A.fx.t.beta,y:A.F.best.c?A.F.best.c.bid/A.px:null,w:A.F.best.c?.dte,d:A.date},...store.get('list',[]).filter(x=>x.s!==A.sym)].slice(0,30));compare()}
+$('ffr').onsubmit=e=>e.preventDefault();$('ffr').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.type==='checkbox'?+e.target.checked:parseFloat(e.target.value);if(!(v>=0)){e.target.value=FR[k];return}FR={...FR,[k]:v};refit()};
+$('ffx').onclick=()=>{FR={...Fit.DEFAULTS};drawFitRules();refit()};
+$('terms').onclick=e=>{const b=e.target.closest('[data-w]');if(!b||b.disabled)return;term=+b.dataset.w;drawFit();$('terms').querySelector(`[data-w="${term}"]`)?.focus()};
+$('lims').onclick=e=>{if(e.target.id!=='nok'||!cur)return;store.set('newsok',{...store.get('newsok',{}),[cur.sym]:todayET()});cur.fx.newsOk=true;refit()};
+drawFitRules();
 
 let mineLoaded=false;
 function reload(){if(started)check(asked);if(mineLoaded)loadLive();homeAt=0;freshen();if(document.body.dataset.view==='ideas')openIdeas()}
