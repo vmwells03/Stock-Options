@@ -1,10 +1,14 @@
 # Covered call check
 
-A small website with three pages: market news, a covered call checker, and a tracker for your options.
+A small website with four pages: market news, a covered call idea finder, a covered call checker, and a tracker for your options.
 
 ## Home
 
 Market prices, top stories, options news, your stocks and the day's biggest moves. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add and is saved only in your browser. The stock photos are in `photos/`.
+
+## Stocks to watch
+
+Searches NYSE and Nasdaq for covered call ideas and scores them out of 100. The rules and scoring can be changed on the page. Company figures come from SEC filings and earnings dates from Nasdaq, gathered on weekday mornings by `scripts/screen.mjs` onto the `screen` branch. Prices and options are read live with your own Alpaca keys. The math is in `ideas.js`. The page never places trades.
 
 ## Check a stock
 
