@@ -14,8 +14,8 @@ h1{font-size:20px}h2{font-size:26px;margin-bottom:6px}p{margin:0 0 10px;max-widt
 header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding-top:14px;padding-bottom:14px}
 select{max-width:100%}.kf{flex-wrap:wrap}.kf input{flex:1 1 200px}form{display:flex;gap:8px;flex:1 1 280px;max-width:460px}
 input,button,select{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);padding:0 14px}
-input{flex:1;width:100%}#f{position:relative}#sug{position:absolute;z-index:5;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--mute);border-radius:6px;box-shadow:0 8px 24px #0003;max-height:60vh;overflow-y:auto}
-#sug li{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 10px;border-radius:4px;cursor:pointer;line-height:1.3}#sug b{flex:0 0 62px}#sug li[aria-selected=true],#sug li:hover{background:var(--soft);outline:1px solid var(--line)}#sug .no{cursor:default;color:var(--mute);background:none;outline:0}button{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;cursor:pointer;flex:none}
+input{flex:1;width:100%}#f{position:relative}#sug,#esug{position:absolute;z-index:5;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--mute);border-radius:6px;box-shadow:0 8px 24px #0003;max-height:60vh;overflow-y:auto}
+#sug li,#esug li{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 10px;border-radius:4px;cursor:pointer;line-height:1.3}#sug b,#esug b{flex:0 0 62px}#sug li[aria-selected=true],#sug li:hover,#esug li[aria-selected=true],#esug li:hover{background:var(--soft);outline:1px solid var(--line)}#sug .no,#esug .no{cursor:default;color:var(--mute);background:none;outline:0}button{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;cursor:pointer;flex:none}
 button.q{flex:0 1 auto;background:none;color:var(--ink);border-color:var(--mute);font-weight:500}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--m50);outline-offset:2px}a{color:inherit}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
@@ -46,7 +46,7 @@ body[data-view=mine] :is(.chk,#band),body:not([data-view=mine]) .mine{display:no
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:18px 0 0}.nums b{display:block;font:500 30px/1.15 "Space Grotesk",sans-serif}.nums span{color:var(--mute);font-size:14px}@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pos{border-top:1px solid var(--line);padding:26px 0}.pos h3{font:500 26px/1.15 "Space Grotesk",sans-serif;margin:0}.pos ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;max-width:75ch}.pos li{display:flex;gap:10px;align-items:baseline}.pos li .tag{flex:none}
 .bar{display:grid;grid-template-columns:62px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:5px 0}.bar i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--up);min-width:2px}.bar i.n{background:var(--down)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}dialog label{display:grid;gap:4px;font-size:14px}dialog input,dialog select{width:100%}dialog .full{grid-column:1/-1}
+dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}dialog label{display:grid;gap:4px;font-size:14px}dialog input,dialog select{width:100%}.pickbox{position:relative}#esug{top:68px;max-height:240px}dialog .full{grid-column:1/-1}
 @media(max-width:480px){dialog form{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="w"><h1>Covered call check</h1><nav aria-label="Pages"><a href="#check">Check a stock</a><a href="#my-options">My options</a></nav>
@@ -405,7 +405,7 @@ async function diagnose(me){
    +`Details, safe to share: account ${a}, stock prices ${h}, option prices ${o}, Key ${keys.id.length} characters${/^[AP]K/.test(keys.id)?' starting '+keys.id.slice(0,2):' with an unusual start'}, Secret ${keys.secret.length} characters.`;
 }
 async function check(sym){
-  sym=sym.trim().toUpperCase();const me=++run;$('diag').hidden=true;$('t').value=sym;if(sym)asked=sym;shut();
+  sym=sym.trim().toUpperCase();const me=++run;$('diag').hidden=true;$('t').value=sym;if(sym)asked=sym;main.shut();
   const fail=(m,k)=>{if(me!==run)return;cur=null;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym||'No ticker';$('verdict').textContent='Could not check this one';$('why').textContent=m;if(k)$('keybox').open=true};
   if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))return fail('No company or ticker matched that. Try part of the company name, or a ticker such as KO.');
   $('go').disabled=true;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym;$('verdict').textContent='Checking '+sym;$('why').textContent='Getting prices and options.';
@@ -433,7 +433,7 @@ async function loadBook(force){
   if(!keys||(!force&&c&&Date.now()-c.at<7*DAY))return;
   try{const j=await alp('paper-api','/v2/assets',{status:'active',asset_class:'us_equity',attributes:'has_options'});
     const all=(Array.isArray(j)?j:[]).filter(x=>x.symbol&&x.name&&x.tradable!==false).map(x=>[x.symbol,tidy(x.name)]);
-    if(all.length){store.set('book',{at:Date.now(),rows:all});buildBook(all);if(!$('sug').hidden)suggest()}
+    if(all.length){store.set('book',{at:Date.now(),rows:all});buildBook(all);if(!$('sug').hidden)main.suggest()}
   }catch{}
 }
 function find(q){
@@ -442,25 +442,30 @@ function find(q){
     if(e.k===sq)r=0;else if(word&&e.pop<999)r=1;else if(e.p.startsWith(k))r=2;else if(e.k.startsWith(sq))r=3;else if(word)r=4;else if(sq.length>3&&e.p.replace(/ /g,'').startsWith(sq))r=5;return{e,r}})
     .filter(x=>x.r>=0).sort((a,b)=>a.r-b.r||a.e.pop-b.e.pop||a.e.n.length-b.e.n.length).slice(0,8).map(x=>x.e);
 }
-const shut=()=>{$('sug').hidden=true;$('t').setAttribute('aria-expanded','false');$('t').removeAttribute('aria-activedescendant');at=-1};
-function mark(i){at=i;[...$('sug').children].forEach((li,j)=>{li.setAttribute('aria-selected',j===i);if(j===i)li.scrollIntoView({block:'nearest'})});i<0?$('t').removeAttribute('aria-activedescendant'):$('t').setAttribute('aria-activedescendant','sug'+i)}
-function suggest(){
-  const q=$('t').value;if(!q.trim())return shut();hits=find(q);
-  $('sug').innerHTML=hits.length?hits.map((e,i)=>`<li role="option" id="sug${i}" aria-selected="false" data-i="${i}"><b>${esc(e.s)}</b><span>${esc(e.n)}</span></li>`).join(''):`<li class="no">${keys?'No match. You can still type a ticker and press Check.':'No match in the short built-in list. Add free Alpaca keys to search every company, or type a ticker.'}</li>`;
-  $('sug').hidden=false;$('t').setAttribute('aria-expanded','true');at=-1;$('t').removeAttribute('aria-activedescendant');
+// Adds the company list to a text box. onPick gets the chosen company. Both search boxes use it.
+function combo(box,list,onPick){
+  let hits=[],at=-1;const id=list.id;
+  const shut=()=>{list.hidden=true;box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');at=-1};
+  const mark=i=>{at=i;[...list.children].forEach((li,j)=>{li.setAttribute('aria-selected',j===i);if(j===i)li.scrollIntoView({block:'nearest'})});i<0?box.removeAttribute('aria-activedescendant'):box.setAttribute('aria-activedescendant',id+i)};
+  const suggest=()=>{
+    const q=box.value;if(!q.trim())return shut();hits=find(q);
+    list.innerHTML=hits.length?hits.map((e,i)=>`<li role="option" id="${id}${i}" aria-selected="false" data-i="${i}"><b>${esc(e.s)}</b><span>${esc(e.n)}</span></li>`).join(''):`<li class="no">${keys?'No match. You can still type the ticker.':'No match in the short built-in list. Add free Alpaca keys to search every company, or type a ticker.'}</li>`;
+    list.hidden=false;box.setAttribute('aria-expanded','true');at=-1;box.removeAttribute('aria-activedescendant')};
+  const pick=e=>{shut();onPick(e)};
+  // Turns what was typed into a ticker, or opens the list and returns '' when a choice is needed.
+  const settle=()=>{const q=box.value.trim();hits=find(q);const same=hits.find(e=>e.s===q.toUpperCase());if(same)return same.s;
+    if(hits.length&&(q!==q.toUpperCase()||/\s/.test(q)||q.length>5)){box.focus();suggest();mark(0);return''}
+    shut();return q.toUpperCase()};
+  box.oninput=suggest;box.onblur=shut;
+  box.onkeydown=e=>{const o=!list.hidden&&hits.length;if(e.key==='Escape'){if(!list.hidden){e.preventDefault();e.stopPropagation();shut()}}else if(e.key==='Enter'&&o&&at>=0){e.preventDefault();pick(hits[at])}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!o){suggest();return}mark((at+(e.key==='ArrowDown'?1:at<0?0:-1)+hits.length)%hits.length)}};
+  list.onpointerdown=list.onmousedown=e=>e.preventDefault();
+  list.onclick=e=>{const li=e.target.closest('[data-i]');if(li)pick(hits[+li.dataset.i])};
+  return{shut,suggest,settle};
 }
-const pick=e=>{shut();$('t').blur();check(e.s)};
-function submit(){
-  if(at>=0&&hits[at])return pick(hits[at]);
-  const q=$('t').value.trim();hits=find(q);const same=hits.find(e=>e.s===q.toUpperCase());
-  if(same)return pick(same);
-  if(hits.length&&q!==q.toUpperCase()||hits.length&&/\s/.test(q)){suggest();$('t').focus();mark(0);return}
-  shut();check(q);
-}
-$('t').oninput=suggest;$('t').onfocus=()=>$('t').select();$('t').onblur=shut;
-$('t').onkeydown=e=>{const o=!$('sug').hidden&&hits.length;if(e.key==='Escape')shut();else if((e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();if(!o){suggest();return}mark((at+(e.key==='ArrowDown'?1:at<0?0:-1)+hits.length)%hits.length)}};
-$('sug').onpointerdown=e=>e.preventDefault();$('sug').onmousedown=e=>e.preventDefault();
-$('sug').onclick=e=>{const li=e.target.closest('[data-i]');if(li)pick(hits[+li.dataset.i])};
+const main=combo($('t'),$('sug'),e=>{$('t').blur();check(e.s)});
+$('t').onfocus=()=>$('t').select();
+function submit(){const q=$('t').value.trim(),s=main.settle();if(s||!q){$('t').blur();check(s)}}
 const kept=k=>{let ok=false;try{ok=!!localStorage.getItem('ccc-'+k)}catch{}$('nokeep').hidden=ok};
 const keyui=()=>{const has=src==='alp'?keys:tok;$('src').value=src;$('pmd').hidden=src!=='md';$('palp').hidden=src!=='alp';$('kx').hidden=!keys;$('mx').hidden=!tok;
   $('keysum').textContent=has?`Data from ${src==='alp'?'Alpaca':'MarketData.app'} (change)`:'Add your free data key'};
@@ -550,8 +555,11 @@ function drawMine(){
 const inp=(id,l,type,v='',x='')=>`<label for="${id}">${l}<input id="${id}" type="${type}" value="${esc(v??'')}" ${type==='number'?'step="any" min="0" inputmode="decimal"':''} ${x}></label>`;
 function editor(t){
   const n=!t;t??={type:'Call',sh:100,open:todayET(),status:'Open'};const d=$('dlg');
-  d.innerHTML=`<h2 id="dh">${n?'Add a trade':'Edit trade'}</h2><form method="dialog" style="margin-top:14px"><label for="e1">Type<select id="e1"><option>Call</option><option${put(t)?' selected':''}>Put</option></select></label>${inp('e2','Stock ticker','text',t.s,'required maxlength="10"')}${inp('e3','Strike price','number',t.k,'required')}${inp('e4','Premium you collected, per share','number',t.prem,'required')}${inp('e5','What you paid per share (calls only)','number',put(t)?'':t.cost)}${inp('e6','Shares covered','number',t.sh,'required')}${inp('e7','Date you sold the option','date',t.open,'required')}${inp('e8','Expiration date','date',t.exp,'required')}<p id="eerr" class="full" role="alert" style="margin:0;font-weight:600"></p><div class="row full" style="margin:0"><button id="es">Save</button><button type="button" class="q" id="ec">Cancel</button>${n?'':`${t.status==='Closed'?'<button type="button" class="q" id="er">Reopen</button>':''}<button type="button" class="q" id="ed">Delete</button>`}</div></form>`;
-  d.querySelector('form').onsubmit=e=>{e.preventDefault();const g=i=>$('e'+i).value.trim(),x={type:g(1),s:g(2).toUpperCase(),k:+g(3),prem:+g(4),cost:g(1)==='Put'?+g(3):+g(5),sh:+g(6),open:g(7),exp:g(8)};
+  d.innerHTML=`<h2 id="dh">${n?'Add a trade':'Edit trade'}</h2><form method="dialog" style="margin-top:14px"><label for="e1">Type<select id="e1"><option>Call</option><option${put(t)?' selected':''}>Put</option></select></label><div class="pickbox">${inp('e2','Company name or ticker','text',t.s,'required maxlength="60" role="combobox" aria-expanded="false" aria-controls="esug" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Such as Nvidia"')}<ul id="esug" role="listbox" aria-label="Matching companies" hidden></ul><small id="enm" class="mute"></small></div>${inp('e3','Strike price','number',t.k,'required')}${inp('e4','Premium you collected, per share','number',t.prem,'required')}${inp('e5','What you paid per share (calls only)','number',put(t)?'':t.cost)}${inp('e6','Shares covered','number',t.sh,'required')}${inp('e7','Date you sold the option','date',t.open,'required')}${inp('e8','Expiration date','date',t.exp,'required')}<p id="eerr" class="full" role="alert" style="margin:0;font-weight:600"></p><div class="row full" style="margin:0"><button id="es">Save</button><button type="button" class="q" id="ec">Cancel</button>${n?'':`${t.status==='Closed'?'<button type="button" class="q" id="er">Reopen</button>':''}<button type="button" class="q" id="ed">Delete</button>`}</div></form>`;
+  const named=()=>{$('enm').textContent=book.find(b=>b.s===$('e2').value.trim().toUpperCase())?.n||''},cb=combo($('e2'),$('esug'),e=>{$('e2').value=e.s;$('eerr').textContent='';named();$('e3').focus()}),typed=$('e2').oninput;
+  $('e2').oninput=()=>{typed();$('enm').textContent=''};$('e2').addEventListener('blur',named);named();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const sy=$('e2').value===t.s?t.s:cb.settle();if(!sy){$('eerr').textContent='Choose the company from the list.';return}
+    const g=i=>$('e'+i).value.trim(),x={type:g(1),s:sy,k:+g(3),prem:+g(4),cost:g(1)==='Put'?+g(3):+g(5),sh:+g(6),open:g(7),exp:g(8)};
     const bad=!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x.s)?'Enter a stock ticker, such as KO.':!(x.k>0&&x.prem>=0&&x.sh>0)?'Strike and shares must be more than zero.':!(x.cost>0)?'Enter what you paid per share for a covered call.':x.exp<x.open?'The expiration must be after the date you sold it.':'';
     if(bad){$('eerr').textContent=bad;return}
     if(n)trades.push({id:newId(),status:'Open',...x});else Object.assign(t,x);d.close();commit()};
