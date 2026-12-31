@@ -76,10 +76,10 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <div><h2>Implied volatility</h2><p id="ivtxt"></p><div class="row"><button class="q" id="ivb">Compare with the past year</button></div><svg id="ic" role="img" aria-label="Implied volatility by expiration"></svg><div class="tip mute" id="it"></div></div></section>
 </div>
 <div class="w mine" id="mine"><section style="border:0"><h2>My options</h2><p class="mute" id="mnote"></p><div id="msum"></div>
-<div class="row" style="margin-top:20px"><button id="madd">Add a trade</button><button class="q" id="mimp">Import a spreadsheet</button><button class="q" id="mref">Refresh prices</button><button class="q" id="mexp">Save a backup</button><input type="file" id="mfile" accept=".xlsx,.csv" hidden aria-label="Spreadsheet of trades"></div><p id="mmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section>
+<div class="row" style="margin-top:20px"><button id="madd">Add a trade</button><button class="q" id="mref">Refresh prices</button></div><p id="mmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section>
 <section><h2>Open now</h2><div id="mopen"></div></section>
-<section id="mclosed"><h2>Closed trades</h2><p class="mute">Gains use the same formula as your spreadsheet: they count the shares as sold at the strike, plus the premium. Trades you close here use the ending you pick.</p><div id="mbars"></div><div class="scroll"><table id="mtab"></table></div></section>
-<section><p class="mute"><small>Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can import the backup again here or on another device. Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p></section></div>
+<section id="mclosed"><h2>Closed trades</h2><p class="mute">For trades without a recorded ending, gains count the shares as sold at the strike, plus the premium. Trades you close here use the ending you pick.</p><div id="mbars"></div><div class="scroll"><table id="mtab"></table></div></section>
+<section><p class="mute"><small>Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can restore it here or on another device. Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p><div class="row"><button class="q" id="mexp">Save a backup</button><button class="q" id="mimp">Restore a backup</button><input type="file" id="mfile" accept=".csv" hidden aria-label="Backup file"></div><p id="bmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section></div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <div class="w chk"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
 <section><details><summary>How the verdict works</summary>
@@ -526,7 +526,7 @@ function mine(){
   const open=sortOpen(),done=trades.filter(t=>t.status==='Closed').sort((a,b)=>a.exp<b.exp?1:-1),tot=done.reduce((s,t)=>s+gain(t),0);
   let og=0,all=true;for(const t of open){const q=live.opt?.[occ(t)];if(q)og+=(t.prem-q.mid)*t.sh;else all=false}
   const at=Math.max(0,...Object.values(live.opt||{}).map(x=>x.at||0));
-  $('mnote').textContent=liveErr||(!trades.length?'Import your spreadsheet or add a trade to start. Your trades stay in this browser.':at?`Option prices are estimates from ${new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:open.length?'Current option prices are not available.':'You have no open options.');
+  $('mnote').textContent=liveErr||(!trades.length?'Add a trade to start. Your trades stay in this browser.':at?`Option prices are estimates from ${new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:open.length?'Current option prices are not available.':'You have no open options.');
   $('msum').innerHTML=trades.length?`<div class="nums">${field('Open options',open.length)}${field('Gain so far on open options',open.length&&all?sgn(og):'–',open.length&&all?cls(og):'')}${field('Total gain, closed trades',done.length?sgn(tot):'–',done.length?cls(tot):'')}${field('Closed trades with a gain',done.length?done.filter(t=>gain(t)>0).length+' of '+done.length:'–')}</div>`:'';
   $('mopen').innerHTML=open.map(t=>{const px=live.px?.[t.s],q=live.opt?.[occ(t)],left=span(todayET(),t.exp),g=q&&(t.prem-q.mid)*t.sh,sg=!put(t)&&px?(px-t.cost)*t.sh:null;
     return`<div class="pos"><div class="row" style="justify-content:space-between;margin-top:0"><h3>${esc(t.s)} ${usd(t.k)} ${put(t)?'put':'call'}</h3><div class="row" style="margin:0"><button class="q" data-act="check" data-id="${esc(t.id)}">Check ${esc(t.s)}</button><button class="q" data-act="edit" data-id="${esc(t.id)}">Edit</button><button data-act="close" data-id="${esc(t.id)}">Close this trade</button></div></div>
@@ -577,22 +577,13 @@ function closer(t){
 }
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function commit(){saveTrades();mine();loadLive()}
-// Spreadsheet reading happens here in the browser; the file is never uploaded.
-async function unzip(buf){
-  const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
-  const files={};let o=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i--;){const m=v.getUint16(o+10,true),sz=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),at=v.getUint32(o+42,true);files[td.decode(u.subarray(o+46,o+46+nl))]={m,sz,at};o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
-  return async n=>{const f=files[n];if(!f)return null;const s=f.at+30+v.getUint16(f.at+26,true)+v.getUint16(f.at+28,true),d=u.subarray(s,s+f.sz);return new DOMParser().parseFromString(f.m?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():td.decode(d),'application/xml')};
-}
+// Backups are read here in the browser; the file is never uploaded.
 async function sheets(file){
-  if(/\.csv$/i.test(file.name)){const rows=[];let row=[],c='',q=false;for(const ch of(await file.text()).replace(/^\ufeff/,'')+'\n'){if(q){if(ch==='"')q=0;else c+=ch}else if(ch==='"'){if(q===0)c+='"';q=true}else{if(q===0)q=false;if(ch===','){row.push(c);c=''}else if(ch==='\n'){row.push(c.replace(/\r$/,''));rows.push(row);row=[];c=''}else c+=ch}}return[rows]}
-  const get=await unzip(await file.arrayBuffer()),tags=(n,t)=>[...n.getElementsByTagName('*')].filter(x=>x.localName===t),ss=await get('xl/sharedStrings.xml'),str=ss?tags(ss,'si').map(x=>tags(x,'t').map(y=>y.textContent).join('')):[],out=[];
-  for(let i=1;i<=20;i++){const x=await get(`xl/worksheets/sheet${i}.xml`);if(!x)break;const rows=[];
-    for(const rw of x.getElementsByTagNameNS('*','row')){const a=[];for(const c of rw.children){const ref=(c.getAttribute('r')||'').replace(/\d/g,'');let k=0;for(const ch of ref)k=k*26+ch.charCodeAt(0)-64;const ty=c.getAttribute('t'),val=[...c.children].find(y=>y.localName==='v')?.textContent;if(k)a[k-1]=ty==='s'?str[+val]:ty==='inlineStr'?c.textContent:val}if(a.length)rows.push(a)}out.push(rows)}
-  return out;
+  const rows=[];let row=[],c='',q=false;for(const ch of(await file.text()).replace(/^\ufeff/,'')+'\n'){if(q){if(ch==='"')q=0;else c+=ch}else if(ch==='"'){if(q===0)c+='"';q=true}else{if(q===0)q=false;if(ch===','){row.push(c);c=''}else if(ch==='\n'){row.push(c.replace(/\r$/,''));rows.push(row);row=[];c=''}else c+=ch}}return[rows];
 }
 const toDate=x=>{x=String(x??'').trim();if(/^\d{5}(\.\d+)?$/.test(x))return new Date(Date.UTC(1899,11,30)+Math.floor(+x)*DAY).toISOString().slice(0,10);if(/^\d{4}-\d\d-\d\d/.test(x))return x.slice(0,10);const m=x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);return m?`${m[3].length===2?'20'+m[3]:m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:''};
 async function importFile(file){
-  const msg=x=>$('mmsg').textContent=x;let S;try{S=await sheets(file)}catch{return msg('That file could not be read. Use an .xlsx or .csv file.')}
+  const msg=x=>$('bmsg').textContent=x;let S;try{S=await sheets(file)}catch{return msg('That file could not be read. Choose a backup saved from this page.')}
   const N=x=>{const v=String(x??'').replace(/[$,\s]/g,'');return v===''?NaN:+v},key=t=>[t.type,t.s,t.k,t.open,t.exp,t.sh].join('|');let add=0,upd=0,same=0,skip=[],found=false;
   for(const rows of S){const hi=rows.findIndex(r=>{const l=Array.from(r,x=>String(x??'').trim().toLowerCase());return l.includes('stock')&&l.includes('strike')&&l.includes('type')});if(hi<0)continue;found=true;
     const H=Array.from(rows[hi],x=>String(x??'').trim().toLowerCase()),col=n=>H.indexOf(n),at=(r,n)=>col(n)<0?undefined:r[col(n)];
@@ -601,12 +592,12 @@ async function importFile(file){
       const hw=String(at(r,'how ended')??'').trim(),b=N(at(r,'buy back price')),cd=toDate(at(r,'date ended'));if(['expired','called','bought'].includes(hw)){t.how=hw;if(hw==='bought'){if(!(b>=0))return skip.push(i+1);t.buy=b}}if(cd)t.closed=cd;
       if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t.s)||!(t.k>0&&t.cost>0&&t.prem>=0&&t.sh>0)||!t.open||!t.exp)return skip.push(i+1);
       const old=trades.find(x=>key(x)===key(t));if(!old){trades.push({id:newId(),...t});add++}else if(old.status==='Open'&&t.status==='Closed'){Object.assign(old,t);upd++}else same++})}
-  if(!found)return msg('No trades were found. The sheet needs columns named Type, Stock, Strike, Cost, Option Price, Shares, Date Purchase, Call Date and Status.');
+  if(!found)return msg('No trades were found. Choose a backup saved from this page.');
   const m=`Added ${add} trade${add===1?'':'s'}.${upd?` Marked ${upd} as closed.`:''}${same?` ${same} were already here.`:''}${skip.length?` Skipped ${skip.length} with missing or unusual values (rows ${skip.join(', ')} under the headings).`:''}`;msg(m);commit();
 }
 function backup(){
   const q=x=>{x=String(x??'');return/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},rows=[['Type','Brokerage','Stock','Cost','Strike','Option Price','Shares','Date Purchase','Call Date','Status','How Ended','Buy Back Price','Date Ended'],...trades.map(t=>[t.type,t.acct,t.s,t.cost,t.k,t.prem,t.sh,t.open,t.exp,t.status,t.how,t.buy,t.closed])];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=`my-options-${todayET()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('mmsg').textContent='Backup saved to your downloads. It lists your trades, so keep it private.';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=`my-options-${todayET()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('bmsg').textContent='Backup saved to your downloads. It lists your trades, so keep it private.';
 }
 $('madd').onclick=()=>editor();$('mimp').onclick=()=>$('mfile').click();$('mref').onclick=()=>loadLive();$('mexp').onclick=backup;
 $('mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};

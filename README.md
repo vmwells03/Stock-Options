@@ -13,7 +13,7 @@ Apple (AAPL) works as an example without a key.
 
 ## My options
 
-The **My options** page tracks calls and puts you have sold. Add trades by hand or import an .xlsx or .csv file with the columns Type, Stock, Strike, Cost, Option Price, Shares, Date Purchase, Call Date and Status. Trades are read and saved only in your browser. Do not add your spreadsheet or backups to this repository.
+The **My options** page tracks calls and puts you have sold. Add trades on the page. Trades are saved only in your browser, and you can save and restore a backup file. Do not add backups to this repository.
 
 ## Keep your keys out of this repository
 
