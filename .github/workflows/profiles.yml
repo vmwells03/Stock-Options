@@ -1,0 +1,28 @@
+name: Update company profiles
+# Runs every Sunday. Company descriptions and sectors rarely change.
+on:
+  schedule:
+    - cron: '41 9 * * 0'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/profiles.mjs, .github/workflows/profiles.yml]
+permissions:
+  contents: write
+concurrency: profiles
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/profiles.mjs profiles
+      # The files live on their own "profiles" branch as a single commit.
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan profiles
+          git rm -rfq --cached .
+          git add -f profiles
+          git commit -qm 'Update company profiles'
+          git push -f origin profiles
