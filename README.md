@@ -1,6 +1,14 @@
 # Covered call check
 
-A one-page website. Type a company name or stock ticker to see option liquidity, implied volatility, price trend, beta, red flags and calls you could sell, with a verdict on whether the stock suits covered calls.
+A small website with three pages: market news, a covered call checker, and a tracker for your options.
+
+## Home
+
+Market prices, top stories, options news, your stocks and the day's biggest moves. It needs free Alpaca keys, loads fresh each time you open it, and updates every 5 minutes while open.
+
+## Check a stock
+
+Type a company name or stock ticker to see option liquidity, implied volatility, price trend, beta, red flags and calls you could sell, with a verdict on whether the stock suits covered calls.
 
 ## Use it
 

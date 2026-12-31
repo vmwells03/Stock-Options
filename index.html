@@ -42,7 +42,17 @@ svg{display:block;width:100%;height:280px;touch-action:pan-y}svg text{font:13px 
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}[hidden]{display:none!important}
 td button{min-height:36px}
 nav{display:flex;gap:4px}nav a{min-height:44px;display:flex;align-items:center;padding:0 12px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--ink)}
-body[data-view=mine] :is(.chk,#band),body:not([data-view=mine]) .mine{display:none!important}
+body:not([data-view=check]) :is(.chk,#band),body:not([data-view=mine]) .mine,body:not([data-view=home]) .home,body[data-view=mine] #f{display:none!important}
+h1 a{text-decoration:none}#tick{display:flex;gap:10px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}#tick>*{flex:none;display:flex;gap:8px;align-items:center;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid #3a4540;background:#0b0b10;color:#fff;font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}#tick .up{color:#3ecf8e}#tick .down{color:#ff8a78}
+.hh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;padding:22px 0 16px;border-top:1px solid var(--line)}.hh h2{font-size:clamp(30px,4.4vw,46px);margin:0}.hh p{margin:0}
+.front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.1fr);border-top:1px solid var(--line)}.front>*{padding:22px 24px}.front>*+*{border-left:1px solid var(--line)}.front>:first-child{padding-left:0}.front>:last-child{padding-right:0}.front h3{font:500 24px/1.15 "Space Grotesk",sans-serif;margin:0 0 12px}
+.st a{text-decoration:none}.st a:hover{text-decoration:underline}.st img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:var(--soft);margin-bottom:12px}.st b{display:block;font:500 20px/1.22 "Space Grotesk",sans-serif;overflow-wrap:anywhere}.st p{margin:6px 0 0;color:var(--mute);font-size:15px}.st small{display:block;margin-top:6px;color:var(--mute)}
+.st+.st{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}.st.lead b{font-size:clamp(28px,3.4vw,40px);line-height:1.08}.st.lead p{font-size:17px}
+#hl{list-style:none;margin:0;padding:0}#hl li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--line);line-height:1.35}#hl a{text-decoration:none;font-weight:600}#hl a:hover{text-decoration:underline}#hl .mute{font-size:14px}
+#hf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#hf button{background:none;color:var(--ink);border-color:var(--mute);font-weight:500;padding:0 12px;min-height:40px}#hf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qt{display:grid;grid-template-columns:minmax(0,1fr) auto 88px;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:500;font-variant-numeric:tabular-nums}.qt:hover{background:var(--soft)}.qt span:first-child small{display:block;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qt span:last-child{text-align:right;white-space:nowrap;font-weight:600}.front h4{margin:18px 0 2px;font-size:15px}
+@media(max-width:1020px){.front{grid-template-columns:repeat(2,minmax(0,1fr))}.front>:nth-child(2){order:-1;grid-column:1/-1;border-left:0;padding:22px 0}.front>:first-child,.front>:last-child{border-top:1px solid var(--line)}.front.low>:nth-child(2){order:0}}
+@media(max-width:680px){.front{grid-template-columns:minmax(0,1fr)}.front>*{padding:20px 0!important;border-left:0!important;border-top:1px solid var(--line)}}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:18px 0 0}.nums b{display:block;font:500 30px/1.15 "Space Grotesk",sans-serif}.nums span{color:var(--mute);font-size:14px}@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pos{border-top:1px solid var(--line)}.pos>summary{list-style:none;text-decoration:none;display:grid;grid-template-columns:16px minmax(0,1.6fr) minmax(0,1.2fr) auto minmax(90px,auto);gap:4px 16px;padding:16px 0}.pos>summary::-webkit-details-marker{display:none}.pos>summary::before{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg)}.pos[open]>summary::before{transform:rotate(45deg)}.pos>summary:hover{background:var(--soft)}.pos>summary .g{text-align:right;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}.pos>summary .tag{margin:0}.pos>div.in{padding:0 0 26px}
 @media(max-width:600px){.pos>summary{grid-template-columns:16px minmax(0,1fr) auto}.pos>summary .d{grid-column:2;grid-row:2}.pos>summary .g{grid-column:3;grid-row:1}.pos>summary .n{grid-column:3;grid-row:2;text-align:right}}
@@ -51,8 +61,8 @@ body[data-view=mine] :is(.chk,#band),body:not([data-view=mine]) .mine{display:no
 dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}dialog label{display:grid;gap:4px;font-size:14px}dialog input,dialog select{width:100%}.pickbox{position:relative}#esug{top:68px;max-height:240px}dialog .full{grid-column:1/-1}
 @media(max-width:480px){dialog form{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><div class="w"><h1>Covered call check</h1><nav aria-label="Pages"><a href="#check">Check a stock</a><a href="#my-options">My options</a></nav>
-<form id="f" class="chk"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Company name or ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form>
+<header><div class="w"><h1><a href="#home">Covered call check</a></h1><nav aria-label="Pages"><a href="#home">Home</a><a href="#check">Check a stock</a><a href="#my-options">My options</a></nav>
+<form id="f"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Company name or ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form>
 <details id="keybox"><summary id="keysum">Add your free data key</summary>
 <p>Apple works as an example without a key. For every other stock, save one free data key. You only do this once in this browser, and every later search uses it.</p>
 <div class="row"><label for="src">Data service</label><select id="src"><option value="alp">Alpaca, fresher prices</option><option value="md">MarketData.app, prices from the last close</option></select></div>
@@ -64,6 +74,12 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <form id="kf" class="kf"><input id="k" type="password" aria-label="Alpaca paper API key ID" placeholder="Key ID" autocomplete="off"><input id="ks" type="password" aria-label="Alpaca paper API secret key" placeholder="Secret key" autocomplete="off"><button>Save keys</button><button type="button" class="q" id="kx">Forget</button></form><p id="kerr" role="alert" style="font-weight:600;margin-top:8px"></p></div>
 <p class="mute" style="margin-top:8px"><small>Keys are saved only in this browser and sent only to the service they belong to. Do not paste them into a chat.</small></p></details><p id="nokeep" role="alert" hidden><b>This browser did not keep your key.</b> It will work until you close or refresh this page. Private windows and some privacy settings do this, so use a normal window.</p></div></header>
 <main>
+<div class="w home" id="homev"><div id="tick" role="group" aria-label="Market prices" hidden></div>
+<div class="hh"><h2 id="hd">Market news</h2><p class="mute" id="hs" role="status"></p></div>
+<div id="hkey" hidden><p><b>Connect Alpaca to see today's news.</b> News and prices come through a free Alpaca account. Save your keys once in this browser and this page fills in by itself.</p><p><button id="hadd">Add my keys</button></p></div>
+<div id="hb" hidden><div class="front"><div id="h2"></div><div id="h1"></div><div><h3>Latest</h3><div id="hf" role="group" aria-label="Filter the latest news"></div><ul id="hl"></ul></div></div>
+<div class="front low"><div><h3>Options news</h3><div id="ho"></div></div><div><h3>Your stocks</h3><div id="hy"></div></div><div><h3>Biggest moves</h3><div id="hm"></div></div></div>
+<p class="mute" style="padding:18px 0;border-top:1px solid var(--line);max-width:none"><small>Stories come from Benzinga through Alpaca. The page picks and sorts them by topic, tagged stocks and time, not by an editor. Market prices are funds that follow each market, such as SPY for the S&amp;P 500, and run about 15 minutes behind. This is not financial advice.</small></p></div></div>
 <div id="band" class="chk" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
 <div class="w chk" id="out" hidden>
 <section id="perf"><h2 id="ph">Stock performance</h2><div class="perfnum"><span class="big" id="pp"></span><span id="pch"></span></div>
@@ -407,7 +423,7 @@ async function diagnose(me){
    +`Details, safe to share: account ${a}, stock prices ${h}, option prices ${o}, Key ${keys.id.length} characters${/^[AP]K/.test(keys.id)?' starting '+keys.id.slice(0,2):' with an unusual start'}, Secret ${keys.secret.length} characters.`;
 }
 async function check(sym){
-  sym=sym.trim().toUpperCase();const me=++run;$('diag').hidden=true;$('t').value=sym;if(sym)asked=sym;main.shut();
+  sym=sym.trim().toUpperCase();const me=++run;started=true;$('diag').hidden=true;$('t').value=sym;if(sym)asked=sym;main.shut();
   const fail=(m,k)=>{if(me!==run)return;cur=null;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym||'No ticker';$('verdict').textContent='Could not check this one';$('why').textContent=m;if(k)$('keybox').open=true};
   if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))return fail('No company or ticker matched that. Try part of the company name, or a ticker such as KO.');
   $('go').disabled=true;$('band').className='';$('out').hidden=true;$('stats').innerHTML='';$('who').textContent=sym;$('verdict').textContent='Checking '+sym;$('why').textContent='Getting prices and options.';
@@ -422,7 +438,7 @@ async function check(sym){
 // With Alpaca keys, the full list of US stocks and funds that have options is added and refreshed weekly.
 const POP=`AAPL;Apple;iphone|MSFT;Microsoft|NVDA;Nvidia|GOOGL;Alphabet Class A;google youtube|GOOG;Alphabet Class C;google youtube|AMZN;Amazon|META;Meta Platforms;facebook instagram|TSLA;Tesla|BRK.B;Berkshire Hathaway Class B|AVGO;Broadcom|JPM;JPMorgan Chase;jp morgan|LLY;Eli Lilly|V;Visa|MA;Mastercard|WMT;Walmart|COST;Costco|XOM;ExxonMobil;exxon mobil|CVX;Chevron|JNJ;Johnson & Johnson|PG;Procter & Gamble|HD;Home Depot|LOW;Lowe's|KO;Coca-Cola;coke coca cola|PEP;PepsiCo;pepsi|ORCL;Oracle|NFLX;Netflix|AMD;Advanced Micro Devices;amd|INTC;Intel|QCOM;Qualcomm|MU;Micron|CRM;Salesforce|ADBE;Adobe|CSCO;Cisco|IBM;IBM;international business machines|PLTR;Palantir|UBER;Uber|LYFT;Lyft|ABNB;Airbnb|DIS;Disney;walt|NKE;Nike|SBUX;Starbucks|MCD;McDonald's;mcdonalds|CMG;Chipotle|TGT;Target|BAC;Bank of America;bofa|WFC;Wells Fargo|C;Citigroup;citi citibank|GS;Goldman Sachs|MS;Morgan Stanley|SCHW;Charles Schwab|AXP;American Express;amex|PYPL;PayPal;venmo|COIN;Coinbase|HOOD;Robinhood|SOFI;SoFi Technologies|F;Ford|GM;General Motors;gm chevy|RIVN;Rivian|LCID;Lucid|T;AT&T;att|VZ;Verizon|TMUS;T-Mobile;tmobile|CMCSA;Comcast|PFE;Pfizer|MRK;Merck|ABBV;AbbVie|UNH;UnitedHealth;united healthcare|CVS;CVS Health|MRNA;Moderna|BA;Boeing|CAT;Caterpillar|DE;Deere;john|GE;GE Aerospace;general electric|LMT;Lockheed Martin|RTX;RTX;raytheon|UPS;UPS;united parcel service|FDX;FedEx|DAL;Delta Air Lines|UAL;United Airlines|AAL;American Airlines|LUV;Southwest Airlines|CCL;Carnival|SHOP;Shopify|SNAP;Snap;snapchat|PINS;Pinterest|RDDT;Reddit|SPOT;Spotify|RBLX;Roblox|EBAY;eBay|ETSY;Etsy|BBY;Best Buy|GME;GameStop|AMC;AMC Entertainment|O;Realty Income|MO;Altria|PM;Philip Morris|SMCI;Super Micro Computer;supermicro|ARM;Arm Holdings|TSM;Taiwan Semiconductor;tsmc|BABA;Alibaba|SPY;SPDR S&P 500 ETF;sp500 s&p500|QQQ;Invesco QQQ;nasdaq|IWM;iShares Russell 2000 ETF|DIA;SPDR Dow Jones ETF`.split('|').map(x=>x.split(';'));
 const plain=x=>x.toLowerCase().replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-let book=[],asked='AAPL',hits=[],at=-1;
+let started=false,book=[],asked='AAPL',hits=[],at=-1;
 const entry=(s,n,extra='',pop=999)=>({s,n,pop,k:plain(s).replace(/ /g,''),p:plain(n),w:(plain(n)+' '+plain(extra)).split(' ')});
 function buildBook(all){
   const pop=new Map(POP.map((x,i)=>[x[0],entry(x[0],x[1],x[2],i)]));
@@ -465,19 +481,21 @@ function combo(box,list,onPick){
   list.onclick=e=>{const li=e.target.closest('[data-i]');if(li)pick(hits[+li.dataset.i])};
   return{shut,suggest,settle};
 }
-const main=combo($('t'),$('sug'),e=>{$('t').blur();check(e.s)});
+const main=combo($('t'),$('sug'),e=>{$('t').blur();look(e.s)});
 $('t').onfocus=()=>$('t').select();
-function submit(){const q=$('t').value.trim(),s=main.settle();if(s||!q){$('t').blur();check(s)}}
+function submit(){const q=$('t').value.trim(),s=main.settle();if(s||!q){$('t').blur();look(s)}}
+// Opens a stock on the check page, from any page.
+function look(s){check(s);if(location.hash!=='#check')location.hash='check'}
 const kept=k=>{let ok=false;try{ok=!!localStorage.getItem('ccc-'+k)}catch{}$('nokeep').hidden=ok};
 const keyui=()=>{const has=src==='alp'?keys:tok;$('src').value=src;$('pmd').hidden=src!=='md';$('palp').hidden=src!=='alp';$('kx').hidden=!keys;$('mx').hidden=!tok;
   $('keysum').textContent=has?`Data from ${src==='alp'?'Alpaca':'MarketData.app'} (change)`:'Add your free data key'};
-$('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src==='alp'?keys:tok)check(asked),mineLoaded&&loadLive()};
-$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);kept('mdtoken');src='md';store.set('src',src);$('mk').value='';$('keybox').open=false;keyui();check(asked),mineLoaded&&loadLive()};
+$('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src==='alp'?keys:tok)reload()};
+$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);kept('mdtoken');src='md';store.set('src',src);$('mk').value='';$('keybox').open=false;keyui();reload()};
 $('mx').onclick=()=>{tok='';store.set('mdtoken','');keyui()};
 $('f').onsubmit=e=>{e.preventDefault();submit()};
 $('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('ks').value.trim();const why=/https?:|alpaca\.markets/i.test(id+secret)?'That includes the endpoint, which is a web address. The page does not need it. Paste only the Key and the Secret.':!id||!secret?'Both boxes are needed: the Key in the first and the Secret in the second.':/[^A-Za-z0-9+\/=_-]/.test(id+secret)?'There is a space or an unexpected character in there. Copy each part again.':id.length>secret.length?'These look swapped. The shorter Key goes in the first box and the longer Secret in the second.':/^AK/.test(id)?'That is a live account key. Switch to the paper account on Alpaca and generate a key there.':'';
-  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();check(asked),mineLoaded&&loadLive()};
-$('kx').onclick=()=>{keys=null;store.set('alpaca',null);keyui()};
+  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();reload()};
+$('kx').onclick=()=>{keys=null;store.set('alpaca',null);keyui();H=null;homeAt=0;loadHome()};
 $('ex').onchange=calls;$('ivb').onclick=history;$('clr').onclick=()=>{store.set('list',[]);compare()};
 $('ct').onclick=e=>{const s=e.target.dataset?.s;if(s){check(s);scrollTo(0,0)}};
 const ro=new ResizeObserver(()=>{draw();drawPerf()});ro.observe($('out'));
@@ -605,13 +623,84 @@ function backup(){
 }
 $('madd').onclick=()=>editor();$('mimp').onclick=()=>$('mfile').click();$('mref').onclick=()=>loadLive();$('mexp').onclick=backup;
 $('mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
-$('mine').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=trades.find(x=>x.id===b.dataset.id);if(!t)return;if(b.dataset.act==='edit')editor(t);else if(b.dataset.act==='close')closer(t);else{location.hash='check';check(t.s)}};
+$('mine').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=trades.find(x=>x.id===b.dataset.id);if(!t)return;if(b.dataset.act==='edit')editor(t);else if(b.dataset.act==='close')closer(t);else look(t.s)};
 // Remember which trades are expanded, and draw a chart once it has a width.
 $('mopen').addEventListener('toggle',e=>{const id=e.target.dataset?.pos;if(!id)return;e.target.open?shown.add(id):shown.delete(id);store.set('shown',[...shown].filter(x=>trades.some(t=>t.id===x)));if(e.target.open)drawMine()},true);
+
+// ---- Home. News and prices come from Alpaca with the visitor's own keys and are not stored.
+const MARKETS=[['SPY','S&P 500'],['QQQ','Nasdaq 100'],['DIA','Dow'],['IWM','Small companies'],['TLT','Long Treasuries'],['GLD','Gold'],['USO','Oil']],BIG='AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,AVGO,AMD,JPM,NFLX,PLTR';
+const OPT=/\boptions? (activity|market|trad|volume|alert|bets?|sentiment|flow|strateg|contracts?|income)|\b(call|put) options?\b|covered calls?|cash.secured|implied volatility|unusual options|\bwhales?\b|\bVIX\b|\b0DTE\b|open interest/i;
+const MACRO=/\b(stocks|futures|wall street|s&p 500|nasdaq|dow|fed|federal reserve|powell|inflation|cpi|jobs report|treasur\w*|yields?|tariffs?|economy|recession|rate cuts?|oil|markets?)\b/i,EARN=/\b(earnings|eps|guidance|quarterly|q[1-4]|revenue|results)\b/i;
+const FILLER=/price target|\b(maintains|reiterates|initiates|upgrades|downgrades)\b|if you (had )?invested|would (be worth|have)|shares are trading|how much|here's why .* moving|stocks moving|analyst(s'?)? (ratings|forecast)/i;
+const FILTERS={All:()=>true,'Your stocks':x=>x.symbols.some(s=>H.own.includes(s)),Options:x=>x.opt,Earnings:x=>EARN.test(x.h)};
+let H=null,homeAt=0,homeRun=0,hfil='All';
+const text=h=>new DOMParser().parseFromString(String(h||'').replace(/<(br|\/p|\/li)[^>]*>/gi,' '),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'Now':m<60?m+' min':m<1440?Math.floor(m/60)+' hr':nice(iso(t/1000))};
+const mySyms=()=>[...new Set([...sortOpen().map(t=>t.s),...store.get('list',[]).map(x=>x.s)])].filter(x=>/^[A-Z][A-Z0-9.]{0,9}$/.test(x||'')).slice(0,10);
+async function loadHome(){
+  $('hd').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  if(!keys){homeRun++;return drawHome()}
+  const me=++homeRun,today=todayET(),own=mySyms(),errs=[];homeAt=Date.now();$('hs').textContent=H?'Checking for new stories.':'Getting the latest news.';
+  const news=q=>alp('data','/v1beta1/news',{limit:50,sort:'desc',...q}).then(j=>j.news||[],e=>{errs.push(e);return[]}),bars={};
+  const q={symbols:[...new Set([...MARKETS.map(m=>m[0]),...own])].join(),timeframe:'1Day',start:shift(today,-10),end:new Date(Date.now()-17*6e4).toISOString(),adjustment:'split',feed:'sip',limit:10000};
+  const take=j=>{for(const k in j.bars||{})(bars[k]??=[]).push(...j.bars[k])};
+  const prices=async()=>{try{await pages('data','/v2/stocks/bars',q,take)}catch(e){if(e.status!==403)return;q.feed='iex';await pages('data','/v2/stocks/bars',q,take).catch(()=>0)}};
+  const[a,b,c,d,mv,cr]=await Promise.all([news({}),news({symbols:'SPY,QQQ,DIA,IWM',start:shift(today,-5)}),news({symbols:BIG,start:shift(today,-5)}),own.length?news({symbols:own.join(),start:shift(today,-7)}):[],
+    alp('data','/v1beta1/screener/stocks/movers',{top:50}).catch(()=>null),alp('data','/v1beta3/crypto/us/snapshots',{symbols:'BTC/USD'}).catch(()=>null),prices()]);
+  if(me!==homeRun)return;
+  const seen=new Set(),all=[...a,...b,...c,...d].map(x=>({id:x.id,h:text(x.headline),sum:text(x.summary),url:/^https:\/\//.test(x.url)?x.url:'',t:Date.parse(x.created_at),symbols:x.symbols||[],img:Object.fromEntries((x.images||[]).filter(i=>/^https:\/\//.test(i.url)).map(i=>[i.size,i.url]))}))
+    .filter(x=>{const k=plain(x.h);if(!k||!x.t||seen.has(k))return false;seen.add(k);x.opt=OPT.test(x.h);return true}).sort((x,y)=>y.t-x.t);
+  if(!all.length&&errs.length){const e=errs[0];if(e.key)$('keybox').open=true;$('hs').textContent=e.message;return}
+  const quote=k=>{const z=bars[k];return z?.length>1?{p:z.at(-1).c,ch:z.at(-1).c/z.at(-2).c-1,d:iso(Date.parse(z.at(-1).t)/1000)}:null},bt=(cr?.snapshots||{})['BTC/USD'];
+  H={all,own,at:Date.now(),px:Object.fromEntries(Object.keys(bars).map(k=>[k,quote(k)])),mv,btc:bt?.dailyBar&&bt.prevDailyBar?{p:bt.dailyBar.c,ch:bt.dailyBar.c/bt.prevDailyBar.c-1}:null};
+  drawHome();
+}
+const move=c=>`<span class="${cls(c)}">${c>=0?'▲':'▼'} ${pct(Math.abs(c),2)}</span>`;
+const link=x=>x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.h)}</a>`:esc(x.h);
+const cut=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
+const story=(x,o={})=>`<article class="st${o.lead?' lead':''}">${o.img&&(x.img.large||x.img.small)?`<img src="${esc(o.lead?x.img.large||x.img.small:x.img.small||x.img.large)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<b>${link(x)}</b>${x.sum&&o.sum?`<p>${esc(cut(x.sum,o.sum))}</p>`:''}<small>${ago(x.t)}${x.symbols.length&&x.symbols.length<=3?' · '+esc(x.symbols.join(', ')):''}</small></article>`;
+const quoteRow=(s,p,c)=>{const n=book.find(e=>e.s===s)?.n;return`<button class="qt" data-s="${esc(s)}" title="Check ${esc(s)}"><span>${esc(s)}${n&&n.toUpperCase()!==s?`<small>${esc(n)}</small>`:''}</span><span>${usd(p)}</span>${move(c)}</button>`};
+function drawHome(){
+  $('hkey').hidden=!!keys;$('hb').hidden=!keys||!H;$('tick').hidden=!keys||!H;if(!keys)$('hs').textContent='';if(!keys||!H)return;
+  const px=H.px,sp=px.SPY,big=BIG.split(',');
+  $('hs').textContent=`Updated ${new Date(H.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}.${sp?` Prices from ${nice(sp.d)}.`:''}`;
+  $('tick').innerHTML=MARKETS.filter(m=>px[m[0]]).map(([s,n])=>`<button data-s="${s}" title="Check ${s}">${esc(n)} (${s}) <span>${usd(px[s].p)}</span>${move(px[s].ch)}</button>`).join('')+(H.btc?`<div>Bitcoin <span>${usd(H.btc.p,0)}</span>${move(H.btc.ch)}</div>`:'');$('tick').hidden=!$('tick').innerHTML;
+  // Broad market stories and large companies first, then newer over older. Routine rating notes drop down.
+  const score=x=>(MACRO.test(x.h)?5:0)+(x.symbols.some(s=>/^(SPY|QQQ|DIA|IWM)$/.test(s))?4:0)+(x.symbols.some(s=>big.includes(s))?2:0)+(x.img.large||x.img.small?3:0)+(x.sum?1:0)-(FILLER.test(x.h)?8:0)-(Date.now()-x.t)/36e5*.4;
+  const opts=H.all.filter(x=>x.opt).slice(0,4),rank=H.all.filter(x=>!opts.includes(x)).map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s).map(o=>o.x),lead=rank.find(x=>x.img.large||x.img.small)||rank[0],rest=rank.filter(x=>x!==lead);
+  $('h1').innerHTML=lead?story(lead,{lead:1,img:1,sum:260})+rest.slice(0,2).map(x=>story(x,{sum:150})).join(''):'';
+  const pic=rest.slice(2).find(x=>x.img.large||x.img.small),side=[pic,...rest.slice(2).filter(x=>x!==pic)].filter(Boolean).slice(0,4);
+  $('h2').innerHTML=side.map((x,i)=>story(x,{img:i===0,sum:i<2?120:0})).join('');
+  $('ho').innerHTML=opts.map(x=>story(x,{sum:130})).join('')||'<p class="mute">No options stories in the past few days.</p>';
+  $('hy').innerHTML=H.own.length?H.own.filter(s=>px[s]).map(s=>quoteRow(s,px[s].p,px[s].ch)).join(''):'<p class="mute">Stocks you check and stocks in your open trades show up here.</p>';
+  const ok=x=>x.price>=5&&!/[.\/]/.test(x.symbol)&&!/\b(warrants?|rights?|units?)\b/i.test(book.find(e=>e.s===x.symbol)?.n||''),mv=k=>(H.mv?.[k]||[]).filter(ok).slice(0,4).map(x=>quoteRow(x.symbol,x.price,x.percent_change/100)).join('');
+  const g=mv('gainers'),l=mv('losers');$('hm').innerHTML=g||l?`<p class="mute"><small>Stocks priced at $5 or more. Big one-day moves are often risky for covered calls.</small></p><h4>Up most</h4>${g||'None'}<h4>Down most</h4>${l||'None'}`:'<p class="mute">Not available right now.</p>';
+  drawLatest();
+}
+function drawLatest(){
+  $('hf').innerHTML=Object.keys(FILTERS).map(k=>`<button type="button" data-f="${k}" aria-pressed="${k===hfil}">${k}</button>`).join('');
+  $('hl').innerHTML=H.all.filter(FILTERS[hfil]).slice(0,12).map(x=>`<li><span class="mute">${ago(x.t)}</span><span>${link(x)}</span></li>`).join('')||'<li style="display:block" class="mute">No recent stories here.</li>';
+}
+$('hf').onclick=e=>{const k=e.target.dataset?.f;if(k){hfil=k;drawLatest();$('hf').querySelector(`[data-f="${k}"]`).focus()}};
+$('homev').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)look(b.dataset.s)});
+$('homev').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+$('hadd').onclick=()=>{src='alp';store.set('src',src);keyui();$('keybox').open=true;$('k').focus()};
+const freshen=()=>{if(document.body.dataset.view==='home'&&!document.hidden&&Date.now()-homeAt>3e5)loadHome()};
+setInterval(freshen,6e4);document.addEventListener('visibilitychange',freshen);
+
 let mineLoaded=false;
-function route(){const m=location.hash==='#my-options';document.body.dataset.view=m?'mine':'check';document.querySelectorAll('nav a').forEach(a=>(a.hash==='#my-options')===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title=m?'My options':'Covered call check';if(m&&!mineLoaded){mineLoaded=true;mine();loadLive()}scrollTo(0,0)}
+function reload(){if(started)check(asked);if(mineLoaded)loadLive();homeAt=0;freshen()}
+const VIEWS={'#check':['check','Check a stock'],'#my-options':['mine','My options']};
+function route(){
+  const[v,title]=VIEWS[location.hash]||['home','Market news'];document.body.dataset.view=v;document.title=title+' | Covered call check';
+  document.querySelectorAll('nav a').forEach(a=>(VIEWS[a.hash]||['home'])[0]===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='mine'&&!mineLoaded){mineLoaded=true;mine();loadLive()}
+  if(v==='check'&&!started)check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
+  if(v==='home'){if(H)drawHome();freshen()}
+  scrollTo(0,0);
+}
 addEventListener('hashchange',route);
 const po=new ResizeObserver(()=>drawMine());po.observe($('mine'));
-route();keyui();loadBook();compare();check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
+route();keyui();loadBook().then(()=>{if(H)drawHome()});compare();
 }
 </script></body></html>
