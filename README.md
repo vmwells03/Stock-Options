@@ -11,6 +11,10 @@ A one-page website. Type a company name or stock ticker to see option liquidity,
 
 Apple (AAPL) works as an example without a key.
 
+## My options
+
+The **My options** page tracks calls and puts you have sold. Add trades by hand or import an .xlsx or .csv file with the columns Type, Stock, Strike, Cost, Option Price, Shares, Date Purchase, Call Date and Status. Trades are read and saved only in your browser. Do not add your spreadsheet or backups to this repository.
+
 ## Keep your keys out of this repository
 
 Type your keys into the page only. They are saved in your browser and are not part of these files. Never add them to a file here.

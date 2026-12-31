@@ -20,7 +20,7 @@ button.q{flex:0 1 auto;background:none;color:var(--ink);border-color:var(--mute)
 :focus-visible{outline:3px solid var(--m50);outline-offset:2px}a{color:inherit}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
 #keybox ol{margin:0 0 12px;padding-left:22px;max-width:70ch}.kf{max-width:720px}#keybox{flex-basis:100%}#keybox[open]{padding-bottom:8px}
-#band{background:var(--soft);transition:background .2s}#band.good{background:var(--good)}#band.mid{background:var(--mid)}#band.bad{background:var(--bad)}
+#mtab{font-size:15px}#mtab td,#mtab th{padding-right:10px}#band{background:var(--soft);transition:background .2s}#band.good{background:var(--good)}#band.mid{background:var(--mid)}#band.bad{background:var(--bad)}
 #band.good,#band.mid,#band.bad{color:#0b0b10}#band .w{padding-top:34px;padding-bottom:30px}
 #band .big{font-size:clamp(34px,6vw,60px);margin:6px 0 12px}#band p{font-size:18px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:26px;border-top:1.5px solid currentColor;padding-top:16px}
@@ -41,9 +41,16 @@ svg{display:block;width:100%;height:280px;touch-action:pan-y}svg text{font:13px 
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}[hidden]{display:none!important}
 td button{min-height:36px}
+nav{display:flex;gap:4px}nav a{min-height:44px;display:flex;align-items:center;padding:0 12px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--ink)}
+body[data-view=mine] :is(.chk,#band),body:not([data-view=mine]) .mine{display:none!important}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:18px 0 0}.nums b{display:block;font:500 30px/1.15 "Space Grotesk",sans-serif}.nums span{color:var(--mute);font-size:14px}@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pos{border-top:1px solid var(--line);padding:26px 0}.pos h3{font:500 26px/1.15 "Space Grotesk",sans-serif;margin:0}.pos ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;max-width:75ch}.pos li{display:flex;gap:10px;align-items:baseline}.pos li .tag{flex:none}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:5px 0}.bar i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--up);min-width:2px}.bar i.n{background:var(--down)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}dialog label{display:grid;gap:4px;font-size:14px}dialog input,dialog select{width:100%}dialog .full{grid-column:1/-1}
+@media(max-width:480px){dialog form{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><div class="w"><h1>Covered call check</h1>
-<form id="f"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Company name or ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form>
+<header><div class="w"><h1>Covered call check</h1><nav aria-label="Pages"><a href="#check">Check a stock</a><a href="#my-options">My options</a></nav>
+<form id="f" class="chk"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Company name or ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form>
 <details id="keybox"><summary id="keysum">Add your free data key</summary>
 <p>Apple works as an example without a key. For every other stock, save one free data key. You only do this once in this browser, and every later search uses it.</p>
 <div class="row"><label for="src">Data service</label><select id="src"><option value="alp">Alpaca, fresher prices</option><option value="md">MarketData.app, prices from the last close</option></select></div>
@@ -55,8 +62,8 @@ td button{min-height:36px}
 <form id="kf" class="kf"><input id="k" type="password" aria-label="Alpaca paper API key ID" placeholder="Key ID" autocomplete="off"><input id="ks" type="password" aria-label="Alpaca paper API secret key" placeholder="Secret key" autocomplete="off"><button>Save keys</button><button type="button" class="q" id="kx">Forget</button></form><p id="kerr" role="alert" style="font-weight:600;margin-top:8px"></p></div>
 <p class="mute" style="margin-top:8px"><small>Keys are saved only in this browser and sent only to the service they belong to. Do not paste them into a chat.</small></p></details><p id="nokeep" role="alert" hidden><b>This browser did not keep your key.</b> It will work until you close or refresh this page. Private windows and some privacy settings do this, so use a normal window.</p></div></header>
 <main>
-<div id="band" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
-<div class="w" id="out" hidden>
+<div id="band" class="chk" aria-live="polite"><div class="w"><div id="who">Loading</div><div class="big" id="verdict">Checking Apple as an example</div><p id="why"></p><p id="diag" hidden></p><div class="stats" id="stats"></div></div></div>
+<div class="w chk" id="out" hidden>
 <section id="perf"><h2 id="ph">Stock performance</h2><div class="perfnum"><span class="big" id="pp"></span><span id="pch"></span></div>
 <div class="row" id="rg" role="group" aria-label="Time range"></div>
 <div class="tip" id="ptip"></div><svg id="perfc" role="img" aria-label="Stock price over the chosen time range"></svg><dl id="pst"></dl></section>
@@ -68,7 +75,13 @@ td button{min-height:36px}
 <section class="two"><div><h2>Trend against its averages, past year</h2><p id="trendtxt"></p><div class="key"><span><i style="background:var(--price)"></i>Price</span><span><i style="background:var(--m50)"></i>50-day average</span><span><i style="background:var(--m200)"></i>200-day average</span></div><svg id="pc" role="img" aria-label="Price with 50-day and 200-day averages"></svg><div class="tip mute" id="pt">Hover or tap the chart for values.</div></div>
 <div><h2>Implied volatility</h2><p id="ivtxt"></p><div class="row"><button class="q" id="ivb">Compare with the past year</button></div><svg id="ic" role="img" aria-label="Implied volatility by expiration"></svg><div class="tip mute" id="it"></div></div></section>
 </div>
-<div class="w"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
+<div class="w mine" id="mine"><section style="border:0"><h2>My options</h2><p class="mute" id="mnote"></p><div id="msum"></div>
+<div class="row" style="margin-top:20px"><button id="madd">Add a trade</button><button class="q" id="mimp">Import a spreadsheet</button><button class="q" id="mref">Refresh prices</button><button class="q" id="mexp">Save a backup</button><input type="file" id="mfile" accept=".xlsx,.csv" hidden aria-label="Spreadsheet of trades"></div><p id="mmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section>
+<section><h2>Open now</h2><div id="mopen"></div></section>
+<section id="mclosed"><h2>Closed trades</h2><p class="mute">Gains use the same formula as your spreadsheet: they count the shares as sold at the strike, plus the premium. Trades you close here use the ending you pick.</p><div id="mbars"></div><div class="scroll"><table id="mtab"></table></div></section>
+<section><p class="mute"><small>Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can import the backup again here or on another device. Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p></section></div>
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+<div class="w chk"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
 <section><details><summary>How the verdict works</summary>
 <p>These cutoffs are common rules of thumb, not proven limits. They are a starting point for your own judgment.</p>
 <p><b>Poor fit</b> means at least one serious flag. <b>Mixed</b> means three or more watch items. Otherwise it is a <b>good fit</b>.</p>
@@ -451,16 +464,149 @@ $('sug').onclick=e=>{const li=e.target.closest('[data-i]');if(li)pick(hits[+li.d
 const kept=k=>{let ok=false;try{ok=!!localStorage.getItem('ccc-'+k)}catch{}$('nokeep').hidden=ok};
 const keyui=()=>{const has=src==='alp'?keys:tok;$('src').value=src;$('pmd').hidden=src!=='md';$('palp').hidden=src!=='alp';$('kx').hidden=!keys;$('mx').hidden=!tok;
   $('keysum').textContent=has?`Data from ${src==='alp'?'Alpaca':'MarketData.app'} (change)`:'Add your free data key'};
-$('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src==='alp'?keys:tok)check(asked)};
-$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);kept('mdtoken');src='md';store.set('src',src);$('mk').value='';$('keybox').open=false;keyui();check(asked)};
+$('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src==='alp'?keys:tok)check(asked),mineLoaded&&loadLive()};
+$('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);kept('mdtoken');src='md';store.set('src',src);$('mk').value='';$('keybox').open=false;keyui();check(asked),mineLoaded&&loadLive()};
 $('mx').onclick=()=>{tok='';store.set('mdtoken','');keyui()};
 $('f').onsubmit=e=>{e.preventDefault();submit()};
 $('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('ks').value.trim();const why=/https?:|alpaca\.markets/i.test(id+secret)?'That includes the endpoint, which is a web address. The page does not need it. Paste only the Key and the Secret.':!id||!secret?'Both boxes are needed: the Key in the first and the Secret in the second.':/[^A-Za-z0-9+\/=_-]/.test(id+secret)?'There is a space or an unexpected character in there. Copy each part again.':id.length>secret.length?'These look swapped. The shorter Key goes in the first box and the longer Secret in the second.':/^AK/.test(id)?'That is a live account key. Switch to the paper account on Alpaca and generate a key there.':'';
-  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();check(asked)};
+  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();check(asked),mineLoaded&&loadLive()};
 $('kx').onclick=()=>{keys=null;store.set('alpaca',null);keyui()};
 $('ex').onchange=calls;$('ivb').onclick=history;$('clr').onclick=()=>{store.set('list',[]);compare()};
 $('ct').onclick=e=>{const s=e.target.dataset?.s;if(s){check(s);scrollTo(0,0)}};
 const ro=new ResizeObserver(()=>{draw();drawPerf()});ro.observe($('out'));
-keyui();loadBook();compare();check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
+
+// ---- My options. Trades live in this browser only. Never put real trades in this file: the site is public.
+const occ=t=>t.s.replace(/[.\-]/g,'')+t.exp.slice(2).replace(/-/g,'')+(t.type==='Put'?'P':'C')+String(Math.round(t.k*1000)).padStart(8,'0');
+let trades=store.get('trades',[]),live={},liveErr='',liveRun=0;
+const saveTrades=()=>{store.set('trades',trades);const back=store.get('trades',[]);if(back.length!==trades.length)$('mmsg').textContent='This browser did not keep your trades. Use a normal window, not a private one.'};
+const todayET=()=>iso(Date.now()/1000),span=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY),money=n=>(n=Math.round(n*100)/100,n<0?'−':'')+usd(Math.abs(n),Math.abs(n)%1>.004?2:0),sgn=n=>(n>0?'+':'')+money(n),cls=n=>n>=0?'up':'down';
+const atStrike=t=>t.type==='Put'?t.prem*t.sh:(t.k-t.cost+t.prem)*t.sh;
+const gain=t=>t.how==='expired'?t.prem*t.sh:t.how==='bought'?(t.prem-t.buy)*t.sh:atStrike(t);
+const put=t=>t.type==='Put',even=t=>(put(t)?t.k:t.cost)-t.prem,sortOpen=()=>trades.filter(t=>t.status!=='Closed').sort((a,b)=>a.exp<b.exp?-1:1);
+
+async function loadLive(){
+  const me=++liveRun,open=sortOpen().filter(t=>t.exp>=todayET());live={};liveErr='';
+  if(open.length){$('mnote').textContent='Getting current prices.';
+    try{
+      const L={px:{},bars:{},opt:{}},syms=[...new Set(open.map(t=>t.s))],from=[...open.map(t=>t.open),shift(todayET(),-45)].sort()[0];
+      if(src==='alp'){
+        const q={symbols:syms.join(),timeframe:'1Day',start:from,end:new Date(Date.now()-17*6e4).toISOString(),adjustment:'split',feed:'sip',limit:10000};
+        const take=j=>{for(const k in j.bars||{})(L.bars[k]??=[]).push(...j.bars[k].map(x=>({d:iso(Date.parse(x.t)/1000),c:x.c})))};
+        const bars=async()=>{try{await pages('data','/v2/stocks/bars',q,take)}catch(e){if(e.status!==403)throw e;q.feed='iex';L.bars={};await pages('data','/v2/stocks/bars',q,take)}};
+        const codes=[...new Set(open.map(occ))],sets=[];for(let i=0;i<codes.length;i+=100)sets.push(codes.slice(i,i+100));
+        const[,snap]=await Promise.all([bars(),alp('data','/v2/stocks/snapshots',{symbols:syms.join(),feed:'iex'}).catch(()=>null),...sets.map(c=>pages('data','/v1beta1/options/snapshots',{symbols:c.join(),feed:'indicative',limit:1000},j=>{for(const k in j.snapshots||{}){const x=j.snapshots[k],z=x.latestQuote||{};if(z.ap>0)L.opt[k]={bid:z.bp||0,ask:z.ap,mid:((z.bp||0)+z.ap)/2,delta:x.greeks?.delta,at:Date.parse(z.t)}}}))]);
+        for(const k of syms){const b=L.bars[k];if(!b?.length)continue;const x=(snap?.snapshots||snap)?.[k]?.latestTrade,w=x&&Date.parse(x.t),hm=w&&nyTime.format(w),d=w&&iso(w/1000),z=b.at(-1);
+          if(x?.p>0&&hm>='09:30'&&hm<'16:00'&&d>=z.d){if(d===z.d)z.c=x.p;else b.push({d,c:x.p})}}
+      }else await Promise.all([...syms.map(async k=>{const j=await api(`/stocks/candles/D/${encodeURIComponent(k)}/?from=${from<shift(todayET(),-363)?shift(todayET(),-363):from}&to=${shift(todayET(),1)}&adjustdividends=false`);if(j.s==='ok')L.bars[k]=j.t.map((t,i)=>({d:iso(t),c:j.c[i]}))}),
+        ...[...new Set(open.map(occ))].map(async c=>{const j=await api(`/options/quotes/${c}/`);if(j.s==='ok'&&j.ask[0]>0)L.opt[c]={bid:j.bid[0],ask:j.ask[0],mid:j.mid[0],delta:j.delta?.[0],at:j.updated[0]*1000}})]);
+      for(const k in L.bars)L.px[k]=L.bars[k].at(-1)?.c;if(me!==liveRun)return;live=L;
+    }catch(e){if(me!==liveRun)return;liveErr=e.message;if(e.key)$('keybox').open=true}
+  }
+  mine();
+}
+const field=(h,b,x='')=>`<div><span>${h}</span><b class="${x}">${b}</b></div>`;
+function hints(t,L){
+  const o=[],add=(l,n,x)=>o.push(`<li><span class="tag ${l}">${n}</span><span>${x}</span></li>`),left=span(todayET(),t.exp),best=atStrike(t);
+  if(left<0){add('mid','Action','This option has expired. Click Close this trade and record how it ended.');return o.join('')}
+  if(!put(t)&&best<0)add('bad','Watch',`The ${usd(t.k)} strike is below what you paid. If your shares are called away, this trade ends at a loss of <b>${money(-best)}</b> even after the premium.`);
+  if(L.px){const itm=put(t)?L.px<t.k:L.px>t.k,gap=Math.abs(L.px/t.k-1);
+    if(itm)add('mid','Watch',put(t)?`The stock is ${pct(gap,1)} below your strike, so you may have to buy shares at ${usd(t.k)}.`:`The stock is ${pct(gap,1)} above your strike, so your shares may be called away at ${usd(t.k)}.`);
+    else add('good','OK',put(t)?`The stock is ${pct(gap,1)} above your strike of ${usd(t.k)}. If it stays there, you keep the premium and buy nothing.`:`The stock is ${pct(gap,1)} below your strike of ${usd(t.k)}. If it stays there, you keep the premium and your shares.`);
+    if(L.px<even(t))add('bad','Watch',`The stock is ${usd(even(t)-L.px)} below your break-even of ${usd(even(t))}, so the premium does not cover the drop in the shares.`)}
+  if(L.opt){const kept=(t.prem-L.opt.mid)/t.prem;if(kept>=.8)add('good','Note',`About ${pct(kept)} of the premium is already earned. Some sellers buy the option back at this point to free up their shares or cash.`);else if(kept<-.5)add('mid','Watch',`Buying this option back would now cost more than you collected, about ${money(L.opt.ask*t.sh)}.`)}
+  if(left<=7)add('mid','Soon',left?`Expires in ${left} day${left>1?'s':''}.`:'Expires today.');
+  return o.join('');
+}
+function mine(){
+  const open=sortOpen(),done=trades.filter(t=>t.status==='Closed').sort((a,b)=>a.exp<b.exp?1:-1),tot=done.reduce((s,t)=>s+gain(t),0);
+  let og=0,all=true;for(const t of open){const q=live.opt?.[occ(t)];if(q)og+=(t.prem-q.mid)*t.sh;else all=false}
+  const at=Math.max(0,...Object.values(live.opt||{}).map(x=>x.at||0));
+  $('mnote').textContent=liveErr||(!trades.length?'Import your spreadsheet or add a trade to start. Your trades stay in this browser.':at?`Option prices are estimates from ${new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:open.length?'Current option prices are not available.':'You have no open options.');
+  $('msum').innerHTML=trades.length?`<div class="nums">${field('Open options',open.length)}${field('Gain so far on open options',open.length&&all?sgn(og):'–',open.length&&all?cls(og):'')}${field('Total gain, closed trades',done.length?sgn(tot):'–',done.length?cls(tot):'')}${field('Closed trades with a gain',done.length?done.filter(t=>gain(t)>0).length+' of '+done.length:'–')}</div>`:'';
+  $('mopen').innerHTML=open.map(t=>{const px=live.px?.[t.s],q=live.opt?.[occ(t)],left=span(todayET(),t.exp),g=q&&(t.prem-q.mid)*t.sh,sg=!put(t)&&px?(px-t.cost)*t.sh:null;
+    return`<div class="pos"><div class="row" style="justify-content:space-between;margin-top:0"><h3>${esc(t.s)} ${usd(t.k)} ${put(t)?'put':'call'}</h3><div class="row" style="margin:0"><button class="q" data-act="check" data-id="${esc(t.id)}">Check ${esc(t.s)}</button><button class="q" data-act="edit" data-id="${esc(t.id)}">Edit</button><button data-act="close" data-id="${esc(t.id)}">Close this trade</button></div></div>
+    <p class="mute" style="margin:0">Sold ${nice(t.open,1)} for ${usd(t.prem)} a share, covering ${num(t.sh)} shares. ${left>=0?`Expires ${nice(t.exp,1)}, ${left} day${left===1?'':'s'} left.`:`Expired ${nice(t.exp,1)}.`}</p>
+    <div class="nums">${field('Option gain so far',q?`${sgn(g)}`:'–',q?cls(g):'')}${field('Option price now',q?usd(q.mid):'–')}${field('Stock price now',px?usd(px):'–')}${field('Chance of being '+(put(t)?'assigned':'called'),q?.delta!=null?pct(Math.abs(q.delta)):'–')}
+    ${put(t)?field('Most you can make',money(t.prem*t.sh)):field('Shares, gain or loss',sg==null?'–':sgn(sg),sg==null?'':cls(sg))}${put(t)?field('Cash needed if assigned',money(t.k*t.sh)):field('Shares and option together',sg==null||!q?'–':sgn(sg+g),sg==null||!q?'':cls(sg+g))}${put(t)?'':field('Result if called away',sgn(atStrike(t)),cls(atStrike(t)))}${field('Break-even price',usd(even(t)))}</div>
+    <ul>${hints(t,{px,opt:q})}</ul>${live.bars?.[t.s]?.length>1?`<svg data-ch="${esc(t.id)}" role="img" aria-label="${esc(t.s)} price compared with your strike and break-even" style="margin-top:18px"></svg>`:''}</div>`}).join('')||'<p class="mute">Nothing open. Add a trade when you sell your next option.</p>';
+  $('mclosed').hidden=!done.length;
+  const by={};done.forEach(t=>{(by[t.s]??={n:0,g:0}).n++;by[t.s].g+=gain(t)});const bs=Object.entries(by).sort((a,b)=>b[1].g-a[1].g),mx=Math.max(1,...bs.map(x=>Math.abs(x[1].g)));
+  $('mbars').innerHTML=bs.map(([k,x])=>`<div class="bar"><b>${esc(k)}</b><i class="${x.g<0?'n':''}" style="width:${Math.abs(x.g)/mx*100}%" title="${x.n} trade${x.n>1?'s':''}"></i><span>${sgn(x.g)}</span></div>`).join('');
+  const how={expired:'Expired',called:'At strike',bought:'Bought back'};
+  $('mtab').innerHTML='<thead><tr><th>Option</th><th>Paid</th><th>Premium</th><th>Shares</th><th>Sold</th><th>Ended</th><th>Days</th><th>Gain</th><th>Gain %</th><th>Annualized</th><th>Result</th><th></th></tr></thead><tbody>'+done.map(t=>{const g=gain(t),b=(put(t)?t.k:t.cost)*t.sh,e=t.closed||t.exp,n=Math.max(1,span(t.open,e));
+    return`<tr><td><b>${esc(t.s)}</b> ${usd(t.k,t.k%1?2:0)} ${put(t)?'put':'call'}</td><td>${put(t)?'–':usd(t.cost)}</td><td>${usd(t.prem)}</td><td>${num(t.sh)}</td><td>${nice(t.open,1)}</td><td>${nice(e,1)}</td><td>${n}</td><td class="${cls(g)}">${sgn(g)}</td><td>${pct(g/b,1)}</td><td>${pct(g/b*365/n)}</td><td>${how[t.how]||(put(t)?'Premium kept':'At strike')}</td><td><button class="q" data-act="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`}).join('')+'</tbody>';
+  drawMine();
+}
+function drawMine(){
+  document.querySelectorAll('[data-ch]').forEach(svg=>{const t=trades.find(x=>x.id===svg.dataset.ch),b=t&&live.bars?.[t.s];if(!b||!svg.clientWidth)return;
+    const from=[t.open,shift(todayET(),-45)].sort()[0],p=b.filter(x=>x.d>=from),n=p.length;if(n<2)return;const W=svg.clientWidth,H=280,rr=W<500?132:150,l=4,tp=14,bt=28,ev=even(t),v=p.map(x=>x.c);
+    let lo=Math.min(t.k,ev,...v),hi=Math.max(t.k,ev,...v),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const X=i=>l+(W-l-rr)*i/(n-1),Y=c=>tp+(H-tp-bt)*(1-(c-lo)/(hi-lo));
+    const lab=[[t.k,'Strike '+usd(t.k),'var(--m200)'],[ev,'Break-even '+usd(ev),'var(--mute)'],[p[n-1].c,'Now '+usd(p[n-1].c),'var(--m50)']].map(x=>({y:Y(x[0]),y0:Y(x[0]),t:x[1],c:x[2]})).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<3;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+18);const over=lab[2].y-(H-bt);if(over>0)for(let i=2,m=H-bt;i>=0;i--){lab[i].y=Math.min(lab[i].y,m);m=lab[i].y-18}
+    const si=p.findIndex(x=>x.d>=t.open);let h='';if(si>0)h+=`<line x1="${X(si)}" x2="${X(si)}" y1="${tp}" y2="${H-bt}" stroke="var(--line)"/><text x="${X(si)+5}" y="${tp+8}">Sold</text>`;
+    h+=lab.filter(x=>!x.t.startsWith('Now')).map(x=>`<line x1="${l}" x2="${W-rr}" y1="${x.y0}" y2="${x.y0}" stroke="${x.c}" stroke-dasharray="6 5" stroke-width="1.5"/>`).join('')+`<polyline fill="none" stroke="var(--m50)" stroke-width="2" points="${p.map((x,i)=>X(i)+','+Y(x.c)).join(' ')}"/>`;
+    h+=lab.map(x=>`<text x="${W-rr+8}" y="${x.y+4}" style="fill:var(--ink)">${x.t}</text>`).join('')+`<text x="${l}" y="${H-6}">${nice(p[0].d)}</text><text x="${W-rr}" y="${H-6}" text-anchor="end">${nice(p[n-1].d)}</text>`;svg.innerHTML=h});
+}
+const inp=(id,l,type,v='',x='')=>`<label for="${id}">${l}<input id="${id}" type="${type}" value="${esc(v??'')}" ${type==='number'?'step="any" min="0" inputmode="decimal"':''} ${x}></label>`;
+function editor(t){
+  const n=!t;t??={type:'Call',sh:100,open:todayET(),status:'Open'};const d=$('dlg');
+  d.innerHTML=`<h2 id="dh">${n?'Add a trade':'Edit trade'}</h2><form method="dialog" style="margin-top:14px"><label for="e1">Type<select id="e1"><option>Call</option><option${put(t)?' selected':''}>Put</option></select></label>${inp('e2','Stock ticker','text',t.s,'required maxlength="10"')}${inp('e3','Strike price','number',t.k,'required')}${inp('e4','Premium you collected, per share','number',t.prem,'required')}${inp('e5','What you paid per share (calls only)','number',put(t)?'':t.cost)}${inp('e6','Shares covered','number',t.sh,'required')}${inp('e7','Date you sold the option','date',t.open,'required')}${inp('e8','Expiration date','date',t.exp,'required')}<p id="eerr" class="full" role="alert" style="margin:0;font-weight:600"></p><div class="row full" style="margin:0"><button id="es">Save</button><button type="button" class="q" id="ec">Cancel</button>${n?'':`${t.status==='Closed'?'<button type="button" class="q" id="er">Reopen</button>':''}<button type="button" class="q" id="ed">Delete</button>`}</div></form>`;
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const g=i=>$('e'+i).value.trim(),x={type:g(1),s:g(2).toUpperCase(),k:+g(3),prem:+g(4),cost:g(1)==='Put'?+g(3):+g(5),sh:+g(6),open:g(7),exp:g(8)};
+    const bad=!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x.s)?'Enter a stock ticker, such as KO.':!(x.k>0&&x.prem>=0&&x.sh>0)?'Strike and shares must be more than zero.':!(x.cost>0)?'Enter what you paid per share for a covered call.':x.exp<x.open?'The expiration must be after the date you sold it.':'';
+    if(bad){$('eerr').textContent=bad;return}
+    if(n)trades.push({id:newId(),status:'Open',...x});else Object.assign(t,x);d.close();commit()};
+  $('ec').onclick=()=>d.close();if($('er'))$('er').onclick=()=>{t.status='Open';delete t.how;delete t.closed;delete t.buy;d.close();commit()};
+  if($('ed'))$('ed').onclick=()=>{if($('ed').dataset.sure){trades=trades.filter(x=>x!==t);d.close();commit()}else{$('ed').dataset.sure=1;$('ed').textContent='Click again to delete'}};
+  d.showModal();
+}
+function closer(t){
+  const d=$('dlg'),e=t.exp<todayET()?t.exp:todayET();
+  d.innerHTML=`<h2 id="dh">Close ${esc(t.s)} ${usd(t.k)} ${put(t)?'put':'call'}</h2><form method="dialog" style="margin-top:14px"><label for="c1" class="full">How did it end?<select id="c1"><option value="expired">${put(t)?'Expired, and I bought no shares':'Expired, and I kept my shares'}</option><option value="called">${put(t)?'Assigned, and I bought the shares':'Called away, and my shares were sold at the strike'}</option><option value="bought">I bought the option back</option></select></label><div id="cb" hidden>${inp('c2','Price you paid to buy it back, per share','number')}</div>${inp('c3','Date it ended','date',e,'required')}<p class="full" id="cr" style="margin:0"></p><div class="row full" style="margin:0"><button>Close trade</button><button type="button" class="q" id="ec">Cancel</button></div></form>`;
+  const get=()=>({...t,how:$('c1').value,buy:+$('c2').value||0}),upd=()=>{$('cb').hidden=$('c1').value!=='bought';const x=get();$('cr').textContent=x.how==='bought'&&!$('c2').value?'Enter the price to see your result.':`Result: ${sgn(gain(x))}${x.how==='called'&&!put(t)?', shares and premium together':', from the option only'}.`};
+  d.oninput=upd;upd();$('ec').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const x=get();if(x.how==='bought'&&!$('c2').value){$('c2').focus();return}Object.assign(t,{status:'Closed',how:x.how,closed:$('c3').value});if(x.how==='bought')t.buy=x.buy;d.oninput=null;d.close();commit()};
+  d.showModal();
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function commit(){saveTrades();mine();loadLive()}
+// Spreadsheet reading happens here in the browser; the file is never uploaded.
+async function unzip(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+  const files={};let o=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i--;){const m=v.getUint16(o+10,true),sz=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),at=v.getUint32(o+42,true);files[td.decode(u.subarray(o+46,o+46+nl))]={m,sz,at};o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
+  return async n=>{const f=files[n];if(!f)return null;const s=f.at+30+v.getUint16(f.at+26,true)+v.getUint16(f.at+28,true),d=u.subarray(s,s+f.sz);return new DOMParser().parseFromString(f.m?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():td.decode(d),'application/xml')};
+}
+async function sheets(file){
+  if(/\.csv$/i.test(file.name)){const rows=[];let row=[],c='',q=false;for(const ch of(await file.text()).replace(/^\ufeff/,'')+'\n'){if(q){if(ch==='"')q=0;else c+=ch}else if(ch==='"'){if(q===0)c+='"';q=true}else{if(q===0)q=false;if(ch===','){row.push(c);c=''}else if(ch==='\n'){row.push(c.replace(/\r$/,''));rows.push(row);row=[];c=''}else c+=ch}}return[rows]}
+  const get=await unzip(await file.arrayBuffer()),tags=(n,t)=>[...n.getElementsByTagName('*')].filter(x=>x.localName===t),ss=await get('xl/sharedStrings.xml'),str=ss?tags(ss,'si').map(x=>tags(x,'t').map(y=>y.textContent).join('')):[],out=[];
+  for(let i=1;i<=20;i++){const x=await get(`xl/worksheets/sheet${i}.xml`);if(!x)break;const rows=[];
+    for(const rw of x.getElementsByTagNameNS('*','row')){const a=[];for(const c of rw.children){const ref=(c.getAttribute('r')||'').replace(/\d/g,'');let k=0;for(const ch of ref)k=k*26+ch.charCodeAt(0)-64;const ty=c.getAttribute('t'),val=[...c.children].find(y=>y.localName==='v')?.textContent;if(k)a[k-1]=ty==='s'?str[+val]:ty==='inlineStr'?c.textContent:val}if(a.length)rows.push(a)}out.push(rows)}
+  return out;
+}
+const toDate=x=>{x=String(x??'').trim();if(/^\d{5}(\.\d+)?$/.test(x))return new Date(Date.UTC(1899,11,30)+Math.floor(+x)*DAY).toISOString().slice(0,10);if(/^\d{4}-\d\d-\d\d/.test(x))return x.slice(0,10);const m=x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);return m?`${m[3].length===2?'20'+m[3]:m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:''};
+async function importFile(file){
+  const msg=x=>$('mmsg').textContent=x;let S;try{S=await sheets(file)}catch{return msg('That file could not be read. Use an .xlsx or .csv file.')}
+  const N=x=>{const v=String(x??'').replace(/[$,\s]/g,'');return v===''?NaN:+v},key=t=>[t.type,t.s,t.k,t.open,t.exp,t.sh].join('|');let add=0,upd=0,same=0,skip=[],found=false;
+  for(const rows of S){const hi=rows.findIndex(r=>{const l=Array.from(r,x=>String(x??'').trim().toLowerCase());return l.includes('stock')&&l.includes('strike')&&l.includes('type')});if(hi<0)continue;found=true;
+    const H=Array.from(rows[hi],x=>String(x??'').trim().toLowerCase()),col=n=>H.indexOf(n),at=(r,n)=>col(n)<0?undefined:r[col(n)];
+    rows.slice(hi+1).forEach((r,i)=>{const ty=String(at(r,'type')??'').trim().toLowerCase();if(ty!=='call'&&ty!=='put')return;
+      const t={type:ty==='put'?'Put':'Call',acct:String(at(r,'brokerage')??''),s:String(at(r,'stock')??'').trim().toUpperCase(),cost:N(at(r,'cost')),k:N(at(r,'strike')),prem:N(at(r,'option price')),sh:N(at(r,'shares')),open:toDate(at(r,'date purchase')),exp:toDate(at(r,'call date')),status:/^closed/i.test(String(at(r,'status')??'').trim())?'Closed':'Open'};
+      const hw=String(at(r,'how ended')??'').trim(),b=N(at(r,'buy back price')),cd=toDate(at(r,'date ended'));if(['expired','called','bought'].includes(hw)){t.how=hw;if(hw==='bought'){if(!(b>=0))return skip.push(i+1);t.buy=b}}if(cd)t.closed=cd;
+      if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t.s)||!(t.k>0&&t.cost>0&&t.prem>=0&&t.sh>0)||!t.open||!t.exp)return skip.push(i+1);
+      const old=trades.find(x=>key(x)===key(t));if(!old){trades.push({id:newId(),...t});add++}else if(old.status==='Open'&&t.status==='Closed'){Object.assign(old,t);upd++}else same++})}
+  if(!found)return msg('No trades were found. The sheet needs columns named Type, Stock, Strike, Cost, Option Price, Shares, Date Purchase, Call Date and Status.');
+  const m=`Added ${add} trade${add===1?'':'s'}.${upd?` Marked ${upd} as closed.`:''}${same?` ${same} were already here.`:''}${skip.length?` Skipped ${skip.length} with missing or unusual values (rows ${skip.join(', ')} under the headings).`:''}`;msg(m);commit();
+}
+function backup(){
+  const q=x=>{x=String(x??'');return/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},rows=[['Type','Brokerage','Stock','Cost','Strike','Option Price','Shares','Date Purchase','Call Date','Status','How Ended','Buy Back Price','Date Ended'],...trades.map(t=>[t.type,t.acct,t.s,t.cost,t.k,t.prem,t.sh,t.open,t.exp,t.status,t.how,t.buy,t.closed])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=`my-options-${todayET()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('mmsg').textContent='Backup saved to your downloads. It lists your trades, so keep it private.';
+}
+$('madd').onclick=()=>editor();$('mimp').onclick=()=>$('mfile').click();$('mref').onclick=()=>loadLive();$('mexp').onclick=backup;
+$('mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
+$('mine').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=trades.find(x=>x.id===b.dataset.id);if(!t)return;if(b.dataset.act==='edit')editor(t);else if(b.dataset.act==='close')closer(t);else{location.hash='check';check(t.s)}};
+let mineLoaded=false;
+function route(){const m=location.hash==='#my-options';document.body.dataset.view=m?'mine':'check';document.querySelectorAll('nav a').forEach(a=>(a.hash==='#my-options')===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title=m?'My options':'Covered call check';if(m&&!mineLoaded){mineLoaded=true;mine();loadLive()}scrollTo(0,0)}
+addEventListener('hashchange',route);
+const po=new ResizeObserver(()=>drawMine());po.observe($('mine'));
+route();keyui();loadBook();compare();check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
 }
 </script></body></html>
