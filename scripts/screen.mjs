@@ -38,29 +38,35 @@ export function company(F){
   // Companies tag revenue in different ways. Take the most recent, and the largest when several are equally recent.
   const rv=T.rev.map(t=>trailing(facts(F,[t],cur))).filter(x=>x&&x.v>0),top=rv.map(x=>x.end).sort().at(-1),rev=rv.filter(x=>days(x.end,top)<40).sort((a,b)=>b.v-a.v)[0];
   const fresh=x=>x&&days(x.end,day(Date.now()))<500,near=(a,ref)=>a[0]&&Math.abs(days(a[0].end,ref))<200?a[0].val:null;
-  if(fresh(ni)){o.ni=ni.v;o.end=ni.end}if(fresh(cfo)){o.cfo=cfo.v;if(fresh(cap)&&Math.abs(days(cap.end,cfo.end))<200)o.fcf=cfo.v-Math.abs(cap.v)}
+  if(fresh(ni)){o.ni=ni.v;o.end=ni.end;o.nip=ni.prev??undefined}if(fresh(cfo)){o.cfo=cfo.v;if(fresh(cap)&&Math.abs(days(cap.end,cfo.end))<200)o.fcf=cfo.v-Math.abs(cap.v)}
   if(fresh(rev)&&rev.v>0){o.rev=rev.v;const a=rev.prev??rev.yrPrev,b=rev.prev!=null?rev.v:rev.yr;if(a>0)o.g=b/a-1}
   const ref=o.end||day(Date.now()),d=near(f('debt'),ref),n=near(f('debtN'),ref),c=near(f('debtC'),ref);o.debt=n!=null?Math.max(n+(c||0),d||0):d;o.cash=near(f('cash'),ref);o.eq=near(f('eq'),ref);
   const as=near(facts(F,['Assets'],cur),ref),li=near(facts(F,['Liabilities'],cur),ref);if(as>0&&(li!=null||o.eq!=null))o.lev=(li??as-o.eq)/as;
   for(const k in o)if(o[k]==null)delete o[k];else if(typeof o[k]==='number')o[k]=k==='g'||k==='lev'?+o[k].toFixed(4):Math.round(o[k]);return o;
 }
 if(process.argv[2]){
-  const items={};
-  for(const x of['nasdaq','nyse'])for(const r of await get(`https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/${x}/${x}_full_tickers.json`)){
+  // items: every company, for Check a stock. big: the larger ones the Stocks to watch screen can use.
+  const items={},big=s=>items[s].cap>=7e9&&items[s].px>=(/^(F|HOOD|PLTR|COIN)$/.test(s)?1:12),RAW='https://raw.githubusercontent.com/vmwells03/Stock-Options/screen/';
+  for(const x of['nasdaq','nyse','amex'])for(const r of await get(`https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/${x}/${x}_full_tickers.json`)){
     const s=r.symbol.trim().replace('/','.'),px=+String(r.lastsale).replace(/[$,]/g,''),cap=+r.marketCap;
-    if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||!(cap>=7e9)||!(px>=(/^(F|HOOD|PLTR|COIN)$/.test(s)?1:12))||/\b(warrants?|rights?|units?|preferred|notes|debentures?|ETF|ETN|fund)\b|depositary shares.*(interest|series)|%/i.test(r.name))continue;
-    items[s]={n:r.name,ex:x==='nyse'?'NYSE':'Nasdaq',sh:Math.round(cap/px),sec:r.sector,ind:r.industry};
+    if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||!(cap>=5e7)||!(px>=1)||/\b(warrants?|rights?|units?|preferred|notes|debentures?|ETF|ETN|fund)\b|depositary shares.*(interest|series)|%/i.test(r.name))continue;
+    items[s]={n:r.name,cap,px,ex:{nyse:'NYSE',nasdaq:'Nasdaq',amex:'NYSE American'}[x],sh:Math.round(cap/px),sec:r.sector,ind:r.industry};
   }
-  const syms=Object.keys(items);console.log('companies',syms.length);
+  const old={};for(const l of'ABCDEFGHIJKLMNOPQRSTUVWXYZ')Object.assign(old,await fetch(RAW+`facts/${l}.json`).then(r=>r.ok?r.json():{}).then(j=>j.items||{}).catch(()=>({})));
+  // Filings are read again daily for large companies and weekly for the rest.
+  const NOW=Date.now(),FIG=['cur','ni','nip','end','cfo','fcf','rev','g','debt','cash','eq','lev','got'];let reused=0;
+  for(const s in items)if(!big(s)&&old[s]?.got>NOW-6.5*DAY){for(const k of FIG)if(old[s][k]!=null)items[s][k]=old[s][k];reused++}
+  const syms=Object.keys(items).filter(s=>!items[s].got).sort((a,b)=>items[b].cap-items[a].cap);console.log('reused',reused);console.log('companies',syms.length);
   const cik=new Map(Object.values(await get('https://www.sec.gov/files/company_tickers.json')).map(x=>[x.ticker.replace('-','.'),String(x.cik_str).padStart(10,'0')]));
   let ok=0,miss=[],i=0;const seen=new Map();
   const one=async()=>{while(i<syms.length){const s=syms[i++],c=cik.get(s),t=Date.now();if(!c){miss.push(s);continue}
-    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>company(j.facts)));const f=await seen.get(c);if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
+    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>company(j.facts)));const f=await seen.get(c);items[s].got=NOW;if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
     await wait(Math.max(0,700-(Date.now()-t)))}};
   await Promise.all([one(),one(),one(),one()]);console.log('with filings',ok,'missing',miss.length,miss.slice(0,40).join(' '));
   let n=0,bad=0;for(let k=0;k<=60;k++){const d=day(Date.now()+k*DAY-5*36e5),w=new Date(d+'T12:00:00Z').getUTCDay();if(!w||w===6)continue;
     try{const j=await get('https://api.nasdaq.com/api/calendar/earnings?date='+d,{'Accept-Language':'en-US'},2);for(const r of j.data?.rows||[]){const o=items[r.symbol?.replace('/','.')];if(o&&!o.er){o.er=d;o.et=/pre/.test(r.time)?'before open':/after/.test(r.time)?'after close':'';n++}}}catch(e){bad++;if(bad===1)console.log('calendar',e.message);if(bad>5)break}await wait(400)}
   console.log('earnings dates',n,'failed days',bad);
   if(ok<200)throw Error('Too little data, so the last good file stays in place.');
-  fs.writeFileSync(process.argv[2],JSON.stringify({at:Date.now(),cal:bad<=5,items}));
+  const by={},scr={};for(const s in items){const{cap,px,...o}=items[s];(by[s[0]]??={})[s]=o;if(big(s)&&o.ex!=='NYSE American'){const{got,nip,...z}=o;scr[s]=z}}
+  fs.writeFileSync(process.argv[2],JSON.stringify({at:NOW,cal:bad<=5,items:scr}));fs.mkdirSync('facts',{recursive:true});for(const l in by)fs.writeFileSync(`facts/${l}.json`,JSON.stringify({at:NOW,cal:bad<=5,items:by[l]}));console.log('written',Object.keys(items).length,Object.keys(scr).length);
 }

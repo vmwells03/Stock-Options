@@ -15,16 +15,16 @@ concurrency:
 jobs:
   screen:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: node scripts/screen.mjs screen.json
-      # The file lives on its own "screen" branch as a single commit.
+      # The files live on its own "screen" branch as a single commit.
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout --orphan screen
           git rm -rfq --cached .
-          git add -f screen.json
+          git add -f screen.json facts
           git commit -qm 'Update the stock screen data'
           git push -f origin screen
