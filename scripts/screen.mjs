@@ -66,9 +66,9 @@ if(process.argv[2]){
   const syms=Object.keys(items).filter(s=>!items[s].got).sort((a,b)=>items[b].cap-items[a].cap);console.log('reused',reused);console.log('companies',syms.length);
   const cik=new Map(Object.values(await get('https://www.sec.gov/files/company_tickers.json')).map(x=>[x.ticker.replace('-','.'),String(x.cik_str).padStart(10,'0')]));
   cik.set('XOM','0000034088'); // Its new parent company has no filing history yet.
-  let ok=0,dbg=0,miss=[],i=0;const seen=new Map();
+  let ok=0,miss=[],i=0;const seen=new Map();
   const one=async()=>{while(i<syms.length){const s=syms[i++],c=cik.get(s),t=Date.now();if(!c){miss.push(s);continue}
-    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>{const o=company(j.facts);if((o?.ni==null||o.fcf==null)&&big(s)&&dbg++<45){const G=j.facts['us-gaap']||j.facts['ifrs-full']||{},z=t=>Object.entries(G[t]?.units||{}).map(([u,l])=>u+' '+l.slice(-2).map(x=>x.start+'>'+x.end)).join();console.log('look',s,o?.ni,o?.cfo,o?.fcf,'|',T.cfo.concat(T.cap).filter(t=>G[t]).map(t=>t+' '+z(t)).join('; ').slice(0,700),'|',Object.keys(G).filter(k=>/capital(expend|add)|propertyplant.*(purchas|acqui|addition)|additionsto/i.test(k)).slice(0,8).join())}return o}));const f=await seen.get(c);items[s].got=NOW;if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
+    try{if(!seen.has(c))seen.set(c,get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${c}.json`).then(j=>company(j.facts)));const f=await seen.get(c);items[s].got=NOW;if(f){Object.assign(items[s],f);if(f.ni!=null)ok++;else miss.push(s)}else miss.push(s)}catch(e){miss.push(s+':'+e.message)}
     await wait(Math.max(0,700-(Date.now()-t)))}};
   await Promise.all([one(),one(),one(),one()]);console.log('with filings',ok,'missing',miss.length,miss.slice(0,40).join(' '));
   let n=0,bad=0;for(let k=0;k<=60;k++){const d=day(Date.now()+k*DAY-5*36e5),w=new Date(d+'T12:00:00Z').getUTCDay();if(!w||w===6)continue;
