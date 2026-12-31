@@ -44,7 +44,9 @@ td button{min-height:36px}
 nav{display:flex;gap:4px}nav a{min-height:44px;display:flex;align-items:center;padding:0 12px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--ink)}
 body[data-view=mine] :is(.chk,#band),body:not([data-view=mine]) .mine{display:none!important}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:18px 0 0}.nums b{display:block;font:500 30px/1.15 "Space Grotesk",sans-serif}.nums span{color:var(--mute);font-size:14px}@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pos{border-top:1px solid var(--line);padding:26px 0}.pos h3{font:500 26px/1.15 "Space Grotesk",sans-serif;margin:0}.pos ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;max-width:75ch}.pos li{display:flex;gap:10px;align-items:baseline}.pos li .tag{flex:none}
+.pos{border-top:1px solid var(--line)}.pos>summary{list-style:none;text-decoration:none;display:grid;grid-template-columns:16px minmax(0,1.6fr) minmax(0,1.2fr) auto minmax(90px,auto);gap:4px 16px;padding:16px 0}.pos>summary::-webkit-details-marker{display:none}.pos>summary::before{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg)}.pos[open]>summary::before{transform:rotate(45deg)}.pos>summary:hover{background:var(--soft)}.pos>summary .g{text-align:right;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}.pos>summary .tag{margin:0}.pos>div.in{padding:0 0 26px}
+@media(max-width:600px){.pos>summary{grid-template-columns:16px minmax(0,1fr) auto}.pos>summary .d{grid-column:2;grid-row:2}.pos>summary .g{grid-column:3;grid-row:1}.pos>summary .n{grid-column:3;grid-row:2;text-align:right}}
+.pos h3{font:500 26px/1.15 "Space Grotesk",sans-serif;margin:0}.pos ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;max-width:75ch}.pos li{display:flex;gap:10px;align-items:baseline}.pos li .tag{flex:none}
 .bar{display:grid;grid-template-columns:62px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:5px 0}.bar i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--up);min-width:2px}.bar i.n{background:var(--down)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}dialog label{display:grid;gap:4px;font-size:14px}dialog input,dialog select{width:100%}.pickbox{position:relative}#esug{top:68px;max-height:240px}dialog .full{grid-column:1/-1}
 @media(max-width:480px){dialog form{grid-template-columns:minmax(0,1fr)}}
@@ -77,7 +79,7 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 </div>
 <div class="w mine" id="mine"><section style="border:0"><h2>My options</h2><p class="mute" id="mnote"></p><div id="msum"></div>
 <div class="row" style="margin-top:20px"><button id="madd">Add a trade</button><button class="q" id="mref">Refresh prices</button></div><p id="mmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section>
-<section><h2>Open now</h2><div id="mopen"></div></section>
+<section><h2>Open now</h2><p class="mute">Click a trade to see its details. The amount is your option gain or loss so far.</p><div id="mopen"></div></section>
 <section id="mclosed"><h2>Closed trades</h2><p class="mute">For trades without a recorded ending, gains count the shares as sold at the strike, plus the premium. Trades you close here use the ending you pick.</p><div id="mbars"></div><div class="scroll"><table id="mtab"></table></div></section>
 <section><p class="mute"><small>Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can restore it here or on another device. Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p><div class="row"><button class="q" id="mexp">Save a backup</button><button class="q" id="mimp">Restore a backup</button><input type="file" id="mfile" accept=".csv" hidden aria-label="Backup file"></div><p id="bmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section></div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
@@ -522,6 +524,7 @@ function hints(t,L){
   if(left<=7)add('mid','Soon',left?`Expires in ${left} day${left>1?'s':''}.`:'Expires today.');
   return o.join('');
 }
+const shown=new Set(store.get('shown',[]));
 function mine(){
   const open=sortOpen(),done=trades.filter(t=>t.status==='Closed').sort((a,b)=>a.exp<b.exp?1:-1),tot=done.reduce((s,t)=>s+gain(t),0);
   let og=0,all=true;for(const t of open){const q=live.opt?.[occ(t)];if(q)og+=(t.prem-q.mid)*t.sh;else all=false}
@@ -529,11 +532,12 @@ function mine(){
   $('mnote').textContent=liveErr||(!trades.length?'Add a trade to start. Your trades stay in this browser.':at?`Option prices are estimates from ${new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:open.length?'Current option prices are not available.':'You have no open options.');
   $('msum').innerHTML=trades.length?`<div class="nums">${field('Open options',open.length)}${field('Gain so far on open options',open.length&&all?sgn(og):'–',open.length&&all?cls(og):'')}${field('Total gain, closed trades',done.length?sgn(tot):'–',done.length?cls(tot):'')}${field('Closed trades with a gain',done.length?done.filter(t=>gain(t)>0).length+' of '+done.length:'–')}</div>`:'';
   $('mopen').innerHTML=open.map(t=>{const px=live.px?.[t.s],q=live.opt?.[occ(t)],left=span(todayET(),t.exp),g=q&&(t.prem-q.mid)*t.sh,sg=!put(t)&&px?(px-t.cost)*t.sh:null;
-    return`<div class="pos"><div class="row" style="justify-content:space-between;margin-top:0"><h3>${esc(t.s)} ${usd(t.k)} ${put(t)?'put':'call'}</h3><div class="row" style="margin:0"><button class="q" data-act="check" data-id="${esc(t.id)}">Check ${esc(t.s)}</button><button class="q" data-act="edit" data-id="${esc(t.id)}">Edit</button><button data-act="close" data-id="${esc(t.id)}">Close this trade</button></div></div>
+    const H=hints(t,{px,opt:q}),nw=(H.match(/class="tag (bad|mid)"/g)||[]).length;
+    return`<details class="pos" data-pos="${esc(t.id)}"${shown.has(t.id)?' open':''}><summary><h3>${esc(t.s)} ${usd(t.k)} ${put(t)?'put':'call'}</h3><span class="mute d">${left>1?`${nice(t.exp)}, ${left} days left`:left===1?'Expires tomorrow':left===0?'Expires today':`Expired ${nice(t.exp)}`}</span><span class="n">${nw?`<span class="tag ${/tag bad/.test(H)?'bad':'mid'}">${nw} to watch</span>`:''}</span><span class="g ${q?cls(g):''}">${q?sgn(g):'–'}</span></summary><div class="in"><div class="row" style="margin-top:0"><button class="q" data-act="check" data-id="${esc(t.id)}">Check ${esc(t.s)}</button><button class="q" data-act="edit" data-id="${esc(t.id)}">Edit</button><button data-act="close" data-id="${esc(t.id)}">Close this trade</button></div>
     <p class="mute" style="margin:0">Sold ${nice(t.open,1)} for ${usd(t.prem)} a share, covering ${num(t.sh)} shares. ${left>=0?`Expires ${nice(t.exp,1)}, ${left} day${left===1?'':'s'} left.`:`Expired ${nice(t.exp,1)}.`}</p>
     <div class="nums">${field('Option gain so far',q?`${sgn(g)}`:'–',q?cls(g):'')}${field('Option price now',q?usd(q.mid):'–')}${field('Stock price now',px?usd(px):'–')}${field('Chance of being '+(put(t)?'assigned':'called'),q?.delta!=null?pct(Math.abs(q.delta)):'–')}
     ${put(t)?field('Most you can make',money(t.prem*t.sh)):field('Shares, gain or loss',sg==null?'–':sgn(sg),sg==null?'':cls(sg))}${put(t)?field('Cash needed if assigned',money(t.k*t.sh)):field('Shares and option together',sg==null||!q?'–':sgn(sg+g),sg==null||!q?'':cls(sg+g))}${put(t)?'':field('Result if called away',sgn(atStrike(t)),cls(atStrike(t)))}${field('Break-even price',usd(even(t)))}</div>
-    <ul>${hints(t,{px,opt:q})}</ul>${live.bars?.[t.s]?.length>1?`<svg data-ch="${esc(t.id)}" role="img" aria-label="${esc(t.s)} price compared with your strike and break-even" style="margin-top:18px"></svg>`:''}</div>`}).join('')||'<p class="mute">Nothing open. Add a trade when you sell your next option.</p>';
+    <ul>${H}</ul>${live.bars?.[t.s]?.length>1?`<svg data-ch="${esc(t.id)}" role="img" aria-label="${esc(t.s)} price compared with your strike and break-even" style="margin-top:18px"></svg>`:''}</div></details>`}).join('')||'<p class="mute">Nothing open. Add a trade when you sell your next option.</p>';
   $('mclosed').hidden=!done.length;
   const by={};done.forEach(t=>{(by[t.s]??={n:0,g:0}).n++;by[t.s].g+=gain(t)});const bs=Object.entries(by).sort((a,b)=>b[1].g-a[1].g),mx=Math.max(1,...bs.map(x=>Math.abs(x[1].g)));
   $('mbars').innerHTML=bs.map(([k,x])=>`<div class="bar"><b>${esc(k)}</b><i class="${x.g<0?'n':''}" style="width:${Math.abs(x.g)/mx*100}%" title="${x.n} trade${x.n>1?'s':''}"></i><span>${sgn(x.g)}</span></div>`).join('');
@@ -602,6 +606,8 @@ function backup(){
 $('madd').onclick=()=>editor();$('mimp').onclick=()=>$('mfile').click();$('mref').onclick=()=>loadLive();$('mexp').onclick=backup;
 $('mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 $('mine').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=trades.find(x=>x.id===b.dataset.id);if(!t)return;if(b.dataset.act==='edit')editor(t);else if(b.dataset.act==='close')closer(t);else{location.hash='check';check(t.s)}};
+// Remember which trades are expanded, and draw a chart once it has a width.
+$('mopen').addEventListener('toggle',e=>{const id=e.target.dataset?.pos;if(!id)return;e.target.open?shown.add(id):shown.delete(id);store.set('shown',[...shown].filter(x=>trades.some(t=>t.id===x)));if(e.target.open)drawMine()},true);
 let mineLoaded=false;
 function route(){const m=location.hash==='#my-options';document.body.dataset.view=m?'mine':'check';document.querySelectorAll('nav a').forEach(a=>(a.hash==='#my-options')===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title=m?'My options':'Covered call check';if(m&&!mineLoaded){mineLoaded=true;mine();loadLive()}scrollTo(0,0)}
 addEventListener('hashchange',route);
