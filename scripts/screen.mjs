@@ -34,18 +34,21 @@ const T={
 export function company(F){
   const cnt={};for(const g of['us-gaap','ifrs-full'])for(const t of T.ni.concat(T.rev))for(const u in F[g]?.[t]?.units||{}){const e=F[g][t].units[u].at(-1)?.end||'';if(/^[A-Z]{3}$/.test(u)&&e>(cnt[u]||''))cnt[u]=e}
   const cur=Object.keys(cnt).sort((a,b)=>cnt[a]<cnt[b]?1:a==='USD'?-1:1)[0];if(!cur)return null;
-  const f=k=>facts(F,T[k],cur),ni=trailing(f('ni')),cfo=trailing(f('cfo')),cap=trailing(f('cap')),rev=trailing(f('rev')),o={cur};
+  const f=k=>facts(F,T[k],cur),ni=trailing(f('ni')),cfo=trailing(f('cfo')),cap=trailing(f('cap')),o={cur};
+  // Companies tag revenue in different ways. Take the most recent, and the largest when several are equally recent.
+  const rv=T.rev.map(t=>trailing(facts(F,[t],cur))).filter(x=>x&&x.v>0),top=rv.map(x=>x.end).sort().at(-1),rev=rv.filter(x=>days(x.end,top)<40).sort((a,b)=>b.v-a.v)[0];
   const fresh=x=>x&&days(x.end,day(Date.now()))<500,near=(a,ref)=>a[0]&&Math.abs(days(a[0].end,ref))<200?a[0].val:null;
   if(fresh(ni)){o.ni=ni.v;o.end=ni.end}if(fresh(cfo)){o.cfo=cfo.v;if(fresh(cap)&&Math.abs(days(cap.end,cfo.end))<200)o.fcf=cfo.v-Math.abs(cap.v)}
   if(fresh(rev)&&rev.v>0){o.rev=rev.v;const a=rev.prev??rev.yrPrev,b=rev.prev!=null?rev.v:rev.yr;if(a>0)o.g=b/a-1}
   const ref=o.end||day(Date.now()),d=near(f('debt'),ref),n=near(f('debtN'),ref),c=near(f('debtC'),ref);o.debt=n!=null?Math.max(n+(c||0),d||0):d;o.cash=near(f('cash'),ref);o.eq=near(f('eq'),ref);
-  for(const k in o)if(o[k]==null)delete o[k];else if(typeof o[k]==='number')o[k]=k==='g'?+o[k].toFixed(4):Math.round(o[k]);return o;
+  const as=near(facts(F,['Assets'],cur),ref),li=near(facts(F,['Liabilities'],cur),ref);if(as>0&&(li!=null||o.eq!=null))o.lev=(li??as-o.eq)/as;
+  for(const k in o)if(o[k]==null)delete o[k];else if(typeof o[k]==='number')o[k]=k==='g'||k==='lev'?+o[k].toFixed(4):Math.round(o[k]);return o;
 }
 if(process.argv[2]){
   const items={};
   for(const x of['nasdaq','nyse'])for(const r of await get(`https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/${x}/${x}_full_tickers.json`)){
     const s=r.symbol.trim().replace('/','.'),px=+String(r.lastsale).replace(/[$,]/g,''),cap=+r.marketCap;
-    if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||!(cap>=7e9)||!(px>=12)||/\b(warrants?|rights?|units?|preferred|notes|debentures?|ETF|ETN|fund)\b|depositary shares.*(interest|series)|%/i.test(r.name))continue;
+    if(!/^[A-Z]+(\.[A-Z])?$/.test(s)||!(cap>=7e9)||!(px>=(/^(F|HOOD|PLTR|COIN)$/.test(s)?1:12))||/\b(warrants?|rights?|units?|preferred|notes|debentures?|ETF|ETN|fund)\b|depositary shares.*(interest|series)|%/i.test(r.name))continue;
     items[s]={n:r.name,ex:x==='nyse'?'NYSE':'Nasdaq',sh:Math.round(cap/px),sec:r.sector,ind:r.industry};
   }
   const syms=Object.keys(items);console.log('companies',syms.length);
