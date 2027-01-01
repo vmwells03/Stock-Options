@@ -2,7 +2,7 @@
 // Sign-in and storage run on Google Firebase. The two values in FB are public identifiers, not secrets: firestore.rules is what
 // keeps people out of each other's data. No page code here.
 const Account=(()=>{
-const FB={key:'',project:''};
+const FB={key:'AIzaSyBll-HLPQQyh2F-xyfeCCRR_Q5_CK5TnfE',project:'covered-call-check-288e1'};
 const URLS={auth:'https://identitytoolkit.googleapis.com/v1',token:'https://securetoken.googleapis.com/v1/token',db:'https://firestore.googleapis.com/v1'};
 // Everything that belongs to a person. SECRET is encrypted in the browser before it is saved. Nothing else on the site is sent.
 const DATA=['trades','watch','fit','rules','list','src','horizon','range','newsok'],SECRET=['alpaca','mdtoken'],LISTS=['trades','watch'];
