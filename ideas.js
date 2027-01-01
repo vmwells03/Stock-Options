@@ -3,7 +3,6 @@ const Ideas=(()=>{
 const DAY=864e5,mean=a=>a.reduce((x,y)=>x+y,0)/a.length,med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length?b.length%2?b[m]:(b[m-1]+b[m])/2:null};
 const shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slice(0,10),gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const ETFS={SPY:'S&P 500 ETF',QQQ:'Nasdaq 100 ETF',IWM:'Russell 2000 ETF'};
-const GROUPS={Semiconductors:['NVDA','AMD','AVGO','MU','QCOM'],Technology:['AAPL','MSFT','AMZN','META','GOOGL'],Financials:['JPM','GS','BAC','MS'],'Higher-volatility growth':['TSLA','PLTR','COIN','HOOD'],'Consumer and industrial':['UBER','GM','F','CAT'],ETFs:['SPY','QQQ','IWM']};
 const DEFAULTS={cap:10,price:20,adv:2,ivMin:25,ivMax:60,spread:10,oi:0,ovol:0,mon:0,beta:0,ivr:0,rsiMin:0,rsiMax:100,profit:0,fcf:0,noEarn:0};
 
 // ---- Price history
@@ -100,6 +99,6 @@ function reasons(x,c,k,tr){
   if(c.oi>=500&&k.sp<=.05)o.push('The contract is easy to trade, with plenty of open contracts and a small bid-ask gap.');
   o.push(`The stock can rise ${P(k.otm,1)} before your shares would be called away.`);return o;
 }
-return{ETFS,GROUPS,DEFAULTS,rsi,hv,tech,levels,impVol,callPrice,monthlies,ivPlan,ivSeries,ivRank,iv30,calc,gate,late,okContract,risk,reasons,biotech,financial,occ,med};
+return{ETFS,DEFAULTS,rsi,hv,tech,levels,impVol,callPrice,monthlies,ivPlan,ivSeries,ivRank,iv30,calc,gate,late,okContract,risk,reasons,biotech,financial,occ,med};
 })();
 if(typeof module!=='undefined')module.exports=Ideas;
