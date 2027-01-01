@@ -131,7 +131,7 @@ body[data-me] .aout,body:not([data-me]) .ain{display:none}
 <div class="w chk"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
 <section><details><summary>How the score works</summary>
 <p>A score of 75 or more is a good fit, 50 to 74 is a medium fit, and below 50 is a poor fit. Company quality is worth 30 points, premium yield 25, volatility 20, price trend 15 and options liquidity 10. Every cutoff is listed under "Change the scoring rules", where you can change it.</p>
-<p><b>Which call is scored.</b> For about 7, 14 and 30 days, the page scores each call above the stock price with a delta of 0.20 to 0.30 and keeps the best. The main score is the best of the three.</p>
+<p><b>Which call is scored.</b> For about 7, 14, 30, 45, 60 and 90 days, the page scores each call above the stock price with a delta of 0.20 to 0.30 and keeps the best. The main score is the best of them all. Longer calls need a bigger premium for full points, at the same pace as the 30-day target.</p>
 <p><b>Price trend.</b> Strongly bearish means the price is below its 200-day average, the 50-day average is below the 200-day, and the stock is down 10% or more in three months. Strongly bullish means up more than 20% in three months. Sideways means within 8% either way.</p>
 <p><b>Poor fit no matter the points.</b> The company looks financially distressed, or no covered call can be traded. Distressed means it owes more than it owns while losing money, or it is losing money with less than 12 months of cash at its current spending.</p>
 <p><b>Held at medium.</b> Earnings come before the call expires, the bid-ask gap is over 15%, the trend is strongly bearish, or at least two recent headlines mention serious trouble such as fraud, an investigation or a cut forecast. The page finds these by keyword, so read them yourself.</p>
@@ -192,7 +192,7 @@ async function mdSource(sym){
   const cj=await candles(sym);if(cj.s!=='ok')return{cj};
   const date=iso(cj.t.at(-1)),sp=store.get('spy',null);
   const spy=!tok?null:sym==='SPY'?cj:sp?.date===date?sp.j:candles('SPY').then(j=>{if(j.s!=='ok')return null;const x={t:j.t,c:j.c};store.set('spy',{date:iso(j.t.at(-1)),j:x});return x}).catch(()=>null);
-  const[rj,ch,sj]=await Promise.all([candles(sym,'&adjustdividends=false').catch(()=>null),chain(sym,date,'dte=4-70'),spy]);
+  const[rj,ch,sj]=await Promise.all([candles(sym,'&adjustdividends=false').catch(()=>null),chain(sym,date,'dte=4-100'),spy]);
   return{cj,rj,spy:sj,rows:rows(ch)};
 }
 async function alp(host,path,q){
@@ -207,7 +207,7 @@ async function alp(host,path,q){
   if(r.status===403)throw Object.assign(Error('Alpaca recognized the request but refused it. Either the keys are wrong or your account is not allowed to read this data.'+(j.message?' Alpaca said: '+j.message:'')),{status:403,key:1});
   if(!r.ok)throw Object.assign(Error('Alpaca said: '+(j.message||'error '+r.status)),{status:r.status});return j;
 }
-async function pages(host,path,q,take,max=12){let tok=null,i=0;do{const j=await alp(host,path,{...q,page_token:tok});take(j);tok=j.next_page_token||null}while(tok&&++i<max)}
+async function pages(host,path,q,take,max=30){let tok=null,i=0;do{const j=await alp(host,path,{...q,page_token:tok});take(j);tok=j.next_page_token||null}while(tok&&++i<max)}
 const nyTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 async function alpacaSource(sym){
   const now=Date.now(),today=iso(now/1000),base={timeframe:'1Day',start:shift(today,-365),end:new Date(now-17*6e4).toISOString(),feed:'sip',limit:10000};
@@ -225,7 +225,7 @@ async function alpacaSource(sym){
   if(lt?.p>0){const w=Date.parse(lt.t),hm=nyTime.format(w),day=iso(w/1000),last=iso(cj.t.at(-1));
     if(hm>='09:30'&&hm<'16:00'&&day>=last){priced=w;if(day===last){const i=cj.c.length-1;cj.c[i]=lt.p;cj.h[i]=Math.max(cj.h[i],lt.p);cj.l[i]=Math.min(cj.l[i],lt.p);if(day===today)cj.v[i]=null}
       else{pushed=true;cj.t.push(w/1000);for(const k of'ohlc')cj[k].push(lt.p);cj.v.push(null)}}}
-  const px=cj.c.at(-1),f={expiration_date_gte:shift(today,4),expiration_date_lte:shift(today,70),strike_price_gte:(px*.7).toFixed(2),strike_price_lte:(px*1.4).toFixed(2)};
+  const px=cj.c.at(-1),f={expiration_date_gte:shift(today,4),expiration_date_lte:shift(today,100),strike_price_gte:(px*.7).toFixed(2),strike_price_lte:(px*1.4).toFixed(2)};
   const sn={},oi=new Map();let gotOi=true;
   const[,,ca,nw]=await Promise.all([pages('data',`/v1beta1/options/snapshots/${encodeURIComponent(sym)}`,{...f,feed:'indicative',limit:1000},j=>Object.assign(sn,j.snapshots||{})),
     pages('paper-api','/v2/options/contracts',{...f,underlying_symbols:sym,limit:10000},j=>(j.option_contracts||[]).forEach(x=>oi.set(x.symbol,+x.open_interest||0))).catch(()=>{gotOi=false}),
@@ -804,8 +804,9 @@ setInterval(freshen,6e4);document.addEventListener('visibilitychange',freshen);
 
 // ---- Stocks to watch. The math is in ideas.js. Company facts come from the repository's "screen" branch, prices and options from Alpaca.
 const FACTS='https://raw.githubusercontent.com/vmwells03/Stock-Options/screen/screen.json',DEEP=60;
-let R={...Ideas.DEFAULTS,...store.get('rules',{})},I=store.get('ideas',null),scanning=false,horizon=store.get('horizon',30)===45?30:store.get('horizon',30),sortBy=['score',-1],openRow='';
-if(!I?.list||I.v!==2)I=null; // Version 2 scans hold what the shared scoring rules need.
+let R={...Ideas.DEFAULTS,...store.get('rules',{})},I=store.get('ideas',null),scanning=false,horizon=store.get('horizon',30),sortBy=['score',-1],openRow='';
+const SPANS=[14,30,45,60,90];if(!SPANS.includes(horizon)&&horizon!==0)horizon=30;
+if(!I?.list||I.v!==3)I=null; // Version 3 scans hold what the shared scoring rules need.
 const exNames=[...new Set(Object.values(Ideas.GROUPS).flat())],pc=(v,d=0)=>v==null?'–':pct(v,d),sp=(v,d=1)=>v==null?'–':(v>0?'+':'')+pct(v,d).replace('-','−');
 const nameOf=x=>x.etf||book.find(e=>e.s===x.s&&e.n.toUpperCase()!==x.s)?.n||String(x.n||x.s).replace(/\s+(Common|Class [A-Z]|Ordinary|American Dep|Depositary|Capital Stock).*$/i,'');
 // Keeps under Alpaca's free limit of 200 requests a minute, and waits when told to.
@@ -846,12 +847,12 @@ async function scan(){
     const deep=[...pickd];let done=0,failed=[];
     await many(deep,5,async x=>{
       try{
-        const q={expiration_date_gte:shift(today,4),expiration_date_lte:shift(today,45),strike_price_gte:(x.px*.95).toFixed(2),strike_price_lte:(x.px*1.4).toFixed(2),type:'call'},sn={},oi={};let okOi=true;
+        const q={expiration_date_gte:shift(today,4),expiration_date_lte:shift(today,100),strike_price_gte:(x.px*.95).toFixed(2),strike_price_lte:(x.px*1.4).toFixed(2),type:'call'},sn={},oi={};let okOi=true;
         await Promise.all([ppages('data',`/v1beta1/options/snapshots/${encodeURIComponent(x.s)}`,{...q,feed:'indicative',limit:1000},j=>Object.assign(sn,j.snapshots||{})),ppages('paper-api','/v2/options/contracts',{...q,underlying_symbols:x.s,limit:10000},j=>(j.option_contracts||[]).forEach(c=>{if(c.open_interest!=null)oi[c.symbol]=+c.open_interest})).catch(()=>{okOi=false})]);
         const root=x.s.replace('.',''),cs=[];x.qt=0;
         for(const k in sn){const m=k.match(/^([A-Z]+)(\d\d)(\d\d)(\d\d)C(\d{8})$/);if(!m||m[1]!==root)continue;const z=sn[k],u=z.latestQuote||{},exp=`20${m[2]}-${m[3]}-${m[4]}`,b=z.dailyBar,at=Date.parse(u.t)||0;if(!(u.ap>0))continue;x.qt=Math.max(x.qt,at);
           cs.push({o:k,k:+m[5]/1000,exp,dte:span(today,exp),bid:u.bp||0,ask:u.ap,iv:z.impliedVolatility??null,delta:z.greeks?.delta??null,oi:okOi?oi[k]??null:null,vol:b&&iso(Date.parse(b.t)/1000)>=x.pd?b.v:0,at})}
-        x.iv=Ideas.iv30(cs,x.px);const r3=(v,n=1e4)=>v==null?null:Math.round(v*n)/n,lo=Math.min(.12,FR.dMin),hi=Math.max(.33,FR.dMax);x.cs=cs.filter(c=>c.dte>=4&&c.dte<=45&&c.delta>=lo&&c.delta<=hi).map(({o,at,...c})=>({...c,iv:r3(c.iv),delta:r3(c.delta)}));
+        x.iv=Ideas.iv30(cs,x.px);const r3=(v,n=1e4)=>v==null?null:Math.round(v*n)/n,lo=Math.min(.12,FR.dMin),hi=Math.max(.33,FR.dMax);x.cs=cs.filter(c=>c.dte>=4&&c.dte<=100&&c.delta>=lo&&c.delta<=hi).map(({o,at,...c})=>({...c,iv:r3(c.iv),delta:r3(c.delta)}));
       }catch(e){if(e.key)throw e;x.err=1;failed.push(x.s)}
       say(`Reading option prices, ${++done} of ${deep.length} companies.`,.2+.45*done/deep.length);
     });
@@ -874,11 +875,11 @@ async function scan(){
     if(syms.length)await ppages('data','/v1/corporate-actions',{symbols:syms.join(),types:'cash_dividend',start:today,end:shift(today,60),limit:1000},j=>dv.push(...(j.corporate_actions?.cash_dividends||[]))).catch(()=>{gotDiv=false});
     for(const x of need){const d=dv.filter(z=>z.symbol===x.s&&z.ex_date>today).sort((a,b)=>a.ex_date<b.ex_date?-1:1)[0];x.div=d?{d:d.ex_date,amt:+d.rate}:null;x.divOk=gotDiv}
     // Serious headlines limit the score, so each leading stock gets its own request, the same one Check a stock makes.
-    const lead=new Set([0,7,14,30].flatMap(h=>rank(deep,{...R,budget:0},h).slice(0,25).map(z=>z.x)));let noNews=0;
+    const lead=new Set([0,...SPANS].flatMap(h=>rank(deep,{...R,budget:0},h).slice(0,25).map(z=>z.x)));let noNews=0;
     await many([...lead],4,async x=>{try{const j=await palp('data','/v1beta1/news',{symbols:x.s,limit:50,sort:'desc',start:shift(today,-21)}),l=newsFor(j.news),bad=Fit.badNews({news:l});x.news=[...new Set([...l.slice(0,4),...bad.slice(0,4)])]}catch(e){noNews++}});
     if(noNews)notes.push(`Headlines could not be checked for ${noNews} ${noNews===1?'stock':'stocks'}.`);
     if(failed.length)notes.push(`Option prices could not be read for ${failed.join(', ')}.`);
-    I={v:2,at:Date.now(),facts:F.at,cal:F.cal,n:{all:X.length,pass:sorted.length,deep:deep.length},dates,notes,list:deep.map(({n,...x})=>({...x,n:nameOf({...x,n})})),out:X.filter(x=>exNames.includes(x.s)&&!deep.some(d=>d.s===x.s)).map(({s,px,adv,cap,etf,ni,fcf,sec,ind})=>({s,px,adv,cap,etf,ni,fcf,sec,ind}))};
+    I={v:3,at:Date.now(),facts:F.at,cal:F.cal,n:{all:X.length,pass:sorted.length,deep:deep.length},dates,notes,list:deep.map(({n,...x})=>({...x,n:nameOf({...x,n})})),out:X.filter(x=>exNames.includes(x.s)&&!deep.some(d=>d.s===x.s)).map(({s,px,adv,cap,etf,ni,fcf,sec,ind})=>({s,px,adv,cap,etf,ni,fcf,sec,ind}))};
     store.set('ideas',I);if(store.get('ideas',null)?.at!==I.at)notes.push('This browser had no room to save the scan, so it will run again next time.');
     say(`Scanned ${new Date(I.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`);
   }catch(e){say('The scan stopped. '+(e.message||'Try again in a minute.'));if(e.key)$('keybox').open=true}
@@ -888,8 +889,8 @@ async function scan(){
 const newsFor=l=>(l||[]).filter(n=>(n.symbols||[]).length<=4&&Date.now()-Date.parse(n.created_at)<21*DAY).map(n=>({h:text(n.headline),u:/^https:\/\//.test(n.url)?n.url:'',t:Date.parse(n.created_at)}));
 const newsRead=s=>{const d=store.get('newsok',{})[s];return!!d&&span(d,todayET())<14};
 // The same rating as Check a stock, plus the scored calls that also meet this list's own rules.
-function rated(x,R){const y={...x,calls:x.cs,today:todayET(),newsOk:newsRead(x.s)},F=Fit.rate(y,FR);return{y,F,ok:F.na?[]:F.all.filter(q=>Ideas.okContract(q.c,{...R,dMin:FR.dMin,dMax:FR.dMax},x))}}
-// One row per stock: its best-scoring call for the chosen number of days, or the best of all three.
+function rated(x,R){const y={...x,calls:x.cs,today:todayET(),newsOk:newsRead(x.s)},F=Fit.rate(y,FR);return{y,F,ok:F.na?[]:F.all.filter(q=>q.w>=SPANS[0]&&Ideas.okContract(q.c,{...R,dMin:FR.dMin,dMax:FR.dMax},x))}}
+// One row per stock: its best-scoring call for the chosen number of days, or the best of all of them. Calls shorter than about 14 days are scored for Check a stock only.
 function rank(list,R,h){
   const out=[];for(const x of list){if(!x.cs||!x.t||Ideas.gate(x,R).length||Ideas.late(x,R).length)continue;const{y,F,ok}=rated(x,R),b={};for(const q of ok)b[q.w]??={...q,k:Ideas.calc(x.px,q.c)};const p=h?b[h]:b[ok[0]?.w];if(p)out.push({x,y,F,b,...p,risk:Ideas.risk(x,p.c)})}
   return out.sort((a,b)=>b.score-a.score||b.raw-a.raw);
@@ -909,7 +910,7 @@ function openIdeas(){
   drawIdeas();if(!I||Date.now()-I.at>12*36e5)scan();
 }
 function drawIdeas(){
-  $('ih').innerHTML=[[0,'Best of all'],[7,'7'],[14,'14'],[30,'30']].map(([h,l])=>`<button type="button" data-h="${h}" aria-pressed="${h===horizon}">${l}</button>`).join('');
+  $('ih').innerHTML=[[0,'Best of all'],...SPANS.map(d=>[d,d===90?'90 (3 months)':d])].map(([h,l])=>`<button type="button" data-h="${h}" aria-pressed="${h===horizon}">${l}</button>`).join('');
   $('ires').hidden=$('igs').hidden=!I;if(!I)return;
   const every=rank(I.list,R,horizon),sec=[...new Set(I.list.map(x=>x.sec||(x.etf?'Funds':'')).filter(Boolean))].sort(),was=$('isec').value;$('isec').innerHTML='<option value="">All</option>'+sec.map(s=>`<option${s===was?' selected':''}>${esc(s)}</option>`).join('');
   const rk=$('irk').value,sc=$('isec').value,top=every.filter(r=>(!rk||r.risk.lv===rk)&&(!sc||(r.x.sec||'Funds')===sc)&&(!$('isv').value||watch.includes(r.x.s))).slice(0,15).map((r,i)=>({...r,i:i+1}));
@@ -924,14 +925,14 @@ function drawIdeas(){
 function detail(r){
   const{x,y,F,c,k,risk,b}=r,t=x.t,W=Fit.factors(y,{...F,best:r},FR),ws=Object.keys(b).map(Number).sort((a,z)=>a-z),dd=(h,v)=>`<div><dt>${h}</dt><dd>${v}</dd></div>`,big=v=>v==null?'–':(v<0?'−':'')+(x.cur&&x.cur!=='USD'?esc(x.cur)+' ':'$')+(Math.abs(v)>=1e9?(Math.abs(v)/1e9).toFixed(1)+' billion':(Math.abs(v)/1e6).toFixed(0)+' million'),neg=n=>`<span class="${n<0?'down':n>0?'up':''}">${sgn(n)}</span>`;
   const rowsC=[['Expires',z=>`${nice(z.c.exp)}, ${z.c.dte} days`],['Strike',z=>usd(z.c.k)],['Delta',z=>z.c.delta.toFixed(2)],['Strike above the price',z=>pc(z.k.otm,1)],['Premium at the bid',z=>usd(z.k.prem,0)],['Premium at the midpoint',z=>usd(z.k.premMid,0)],['Yield on the stock',z=>pc(z.k.y,2)],['Per week',z=>pc(z.k.week,2)],['Per month',z=>pc(z.k.mon,2)],['Per year, hypothetical',z=>pc(z.k.year,1)],['Break-even stock price',z=>usd(z.k.be)],['Most you can make',z=>usd(z.k.maxP,0)],['Most you can lose (stock goes to $0)',z=>usd(z.k.maxL,0)],['Return if called away',z=>pc(z.k.called,1)],['Expected move by then',z=>z.k.move==null?'–':'± '+usd(z.k.move)],['Open contracts',z=>z.c.oi==null?'–':num(z.c.oi)],['Traded that day',z=>num(z.c.vol)],['Bid-ask gap',z=>pc(z.k.sp,1)],['Earnings before it expires',z=>x.er&&x.er<=z.c.exp?'⚠ Yes, '+nice(x.er):I.cal?'None listed':'Unknown'],['Score',z=>z.score]];
-  const cs=(x.cs||[]).filter(z=>z.k>x.px&&z.delta>=FR.dMin&&z.delta<=FR.dMax&&z.dte<=45).sort((a,z)=>a.dte-z.dte||a.k-z.k),saved=watch.includes(x.s);
+  const cs=(x.cs||[]).filter(z=>z.k>x.px&&z.delta>=FR.dMin&&z.delta<=FR.dMax&&z.dte>=Fit.TERMS[SPANS[0]][0]).sort((a,z)=>a.dte-z.dte||a.k-z.k),saved=watch.includes(x.s);
   return`<div class="row"><button class="q" data-save="${x.s}">${saved?'Saved to My watchlist ✓':'Save to My watchlist'}</button><button class="q" data-full="${x.s}">Run the full check</button></div>
 <div class="g2"><div><h3>Why it qualifies</h3><ul>${Ideas.reasons(x,c,k,F.trend).map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div><div><h3>What to watch out for</h3><ul>${risk.o.map(z=>`<li>${esc(z.s.replace(/\d{4}-\d\d-\d\d/,m=>nice(m)))}</li>`).join('')||'<li>No warning signs in the data this page can see.</li>'}<li>If the stock falls, the premium only softens the loss. At 10% down you would lose about ${usd(-k.vs[1].cc,0)}.</li>${x.div===null&&x.divOk?'<li>No ex-dividend date has been announced for the next 60 days.</li>':x.div===undefined||!x.divOk?'<li>Dividend dates could not be checked.</li>':''}${F.miss.length?`<li><b>Missing data:</b> ${esc([...new Set(F.miss)].join(', '))}.</li>`:''}</ul></div></div>
-<h3>Score: ${r.score} out of 100, ${V[r.lv].toLowerCase()}</h3>${r.lim.map(l=>`<p><span class="tag ${l[0]}">${l[0]==='bad'?'Poor fit':'Limited to Medium'}</span> ${human(l[1])}</p>`).join('')}${r.held?`<p>Without ${r.lim.length>1?'these limits':'this limit'}, the points add up to ${Math.round(r.raw)}.</p>`:''}${F.best.c!==c?`<p class="mute">Check a stock may show ${F.best.score}, based on its best call, the ${usd(F.best.c.k)} strike expiring ${nice(F.best.c.exp)}. ${b[F.best.w]?.c===F.best.c?'That call is for a different number of days.':'That call does not meet the rules for this list.'}</p>`:''}<div class="g2">${catBars(r)}</div>
+<h3>Score: ${r.score} out of 100, ${V[r.lv].toLowerCase()}</h3>${r.lim.map(l=>`<p><span class="tag ${l[0]}">${l[0]==='bad'?'Poor fit':'Limited to Medium'}</span> ${human(l[1])}</p>`).join('')}${r.held?`<p>Without ${r.lim.length>1?'these limits':'this limit'}, the points add up to ${Math.round(r.raw)}.</p>`:''}${F.best.c!==c?`<p class="mute">Check a stock may show ${F.best.score}, based on its best call, the ${usd(F.best.c.k)} strike expiring ${nice(F.best.c.exp)}. ${F.best.w<SPANS[0]||b[F.best.w]?.c===F.best.c?'That call is for a different number of days.':'That call does not meet the rules for this list.'}</p>`:''}<div class="g2">${catBars(r)}</div>
 <h3>Price over the past year</h3><div class="key"><span><i style="background:var(--price)"></i>Price</span><span><i style="background:var(--m50)"></i>50-day average</span><span><i style="background:var(--m200)"></i>200-day average</span><span><i style="background:var(--up)"></i>Strike ${usd(c.k)}</span></div><svg id="ichart" role="img" aria-label="${x.s} price over the past year with averages and strike"></svg><div class="tip mute" id="ictip">Hover or tap the chart for values.</div>
 <dl class="dl">${[['1 month',sp(t.m1)],['3 months',sp(t.m3)],['6 months',sp(t.m6)],['1 year',sp(t.y1)],['RSI (14 days)',t.rsi?.toFixed(0)??'–'],['Trend',F.trend?.n||'–'],['50-day average',t.s50?usd(t.s50):'–'],['200-day average',t.s200?usd(t.s200):'–'],['Support near',t.sup?usd(t.sup.p):'–'],['Resistance near',t.res?usd(t.res.p):'–'],['Below one-year high',pc(t.dd)],['Last 10 trading days',sp(t.r10)]].map(z=>dd(...z)).join('')}</dl>
 <div class="g2"><div><h3>Volatility</h3><dl class="dl">${[['Implied, 30 days',pc(x.iv)],['Actual, past month',pc(t.hv21)],['Actual, past 3 months',pc(t.hv63)],['Actual, past year',pc(t.hv1y)],['IV rank',x.ivr?.rank!=null?x.ivr.rank.toFixed(0):'–'],['IV percentile',x.ivr?x.ivr.pctl.toFixed(0):'–'],['Beta',t.beta?.toFixed(2)??'–']].map(z=>dd(...z)).join('')}</dl></div><div><h3>Company</h3>${x.etf?'<p>This is a fund, so company figures do not apply.</p>':`<dl class="dl">${[['Market value',big(x.cap).replace(/^[A-Z]{3} /,'$')],['Profit, 12 months',big(x.ni)],['Free cash flow',Ideas.financial(x)?'Not used for banks or insurers':big(x.fcf)],['Revenue',big(x.rev)],['Revenue change',sp(x.g)],['Debt',big(x.debt)],['Cash',big(x.cash)],['Figures through',x.end?nice(x.end,1):'–']].map(z=>dd(...z)).join('')}</dl>`}</div></div>
-<h3>Best call for each length of time</h3><p class="mute">Per 100 shares, costing ${usd(k.cost,0)}. Weekly, monthly and yearly figures assume you could repeat the same trade, which is not guaranteed.</p><div class="scroll"><table><thead><tr><th></th>${ws.map(w=>`<th>About ${w} days</th>`).join('')}</tr></thead><tbody>${rowsC.map(([h,f])=>`<tr><td>${h}</td>${ws.map(w=>`<td>${f(b[w])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${[7,14,30].filter(w=>!ws.includes(w)).length?`<p class="mute"><small>No call met every rule for about ${[7,14,30].filter(w=>!ws.includes(w)).join(', ')} days.</small></p>`:''}
+<h3>Best call for each length of time</h3><p class="mute">Per 100 shares, costing ${usd(k.cost,0)}. Weekly, monthly and yearly figures assume you could repeat the same trade, which is not guaranteed.</p><div class="scroll"><table><thead><tr><th></th>${ws.map(w=>`<th>About ${w} days</th>`).join('')}</tr></thead><tbody>${rowsC.map(([h,f])=>`<tr><td>${h}</td>${ws.map(w=>`<td>${f(b[w])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${SPANS.filter(w=>!ws.includes(w)).length?`<p class="mute"><small>No call met every rule for about ${SPANS.filter(w=>!ws.includes(w)).join(', ')} days.</small></p>`:''}
 <h3>Covered call against just holding the stock</h3><p class="mute">Gain or loss on 100 shares when the ${usd(c.k)} call expires on ${nice(c.exp)}.</p><div class="scroll"><table><thead><tr><th>If the stock is</th><th>Stock price</th><th>Holding only</th><th>With the covered call</th><th>Better</th></tr></thead><tbody>${k.vs.map(v=>`<tr><td>${v.m?`${v.m>0?'Up':'Down'} ${Math.abs(v.m*100).toFixed(0)}%`:'Unchanged'}</td><td>${usd(v.s)}</td><td>${neg(Math.round(v.hold))}</td><td>${neg(Math.round(v.cc))}</td><td>${v.cc>=v.hold?'Covered call':'Holding'}</td></tr>`).join('')}</tbody></table></div>
 <h3>Available calls</h3><p class="mute">Out-of-the-money calls with a delta of ${FR.dMin} to ${FR.dMax}. Highlighted rows meet every rule.</p><div class="scroll" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>Expires</th><th>Strike</th><th>Bid</th><th>Ask</th><th>Midpoint</th><th>Gap</th><th>Delta</th><th>IV</th><th>Open contracts</th><th>Traded</th><th>Yield</th></tr></thead><tbody>${cs.map(z=>{const m=(z.bid+z.ask)/2;return`<tr class="${Ideas.okContract(z,{...R,dMin:FR.dMin,dMax:FR.dMax},x)?'pick':''}"><td>${nice(z.exp)}, ${z.dte} days</td><td>${usd(z.k)}</td><td>${usd(z.bid)}</td><td>${usd(z.ask)}</td><td>${usd(m)}</td><td>${pc((z.ask-z.bid)/m,1)}</td><td>${z.delta.toFixed(2)}</td><td>${pc(z.iv)}</td><td>${z.oi==null?'–':num(z.oi)}</td><td>${num(z.vol)}</td><td>${pc(z.bid/x.px,2)}</td></tr>`}).join('')}</tbody></table></div>
 <h3>Recent headlines</h3>${x.news?.length?`<ul>${x.news.map(n=>`<li>${n.u?`<a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.h)}</a>`:esc(n.h)} <span class="mute">${esc(ago(n.t))}</span></li>`).join('')}</ul>`:`<p class="mute">${x.news?'None found in the past three weeks.':'Headlines were not checked for this stock.'}</p>`}`;
@@ -990,7 +991,7 @@ function drawFit(){
   const lim=[...view.lim].sort((a,b)=>(b[0]==='bad')-(a[0]==='bad')),n=F.crit.join(' and ');
   $('why').innerHTML=F.na?`There is not enough data to rate this stock. Missing: ${esc(n)}.${x.factsFail?' The company figures could not be loaded, so try again in a few minutes.':''}`:`${c?`${term?`Rated for calls about ${view.w} days out.`:`Rated on its best call: the ${usd(c.k)} strike expiring ${nice(c.exp)}, ${c.dte} days out.`}`:'There is no covered call to rate.'}`;
   $('lims').innerHTML=F.na?'':lim.map(l=>`<p><span class="tag ${l[0]}">${l[0]==='bad'?'Poor fit':'Limited to Medium'}</span> ${human(l[1])}${l[2]==='news'?' <button class="q" id="nok">I read them, remove this limit</button>':''}</p>`).join('')+(view.held?`<p>Without ${lim.length>1?'these limits':'this limit'}, the points add up to ${Math.round(view.raw)}.</p>`:'');
-  $('terms').innerHTML=F.na?'':[[0,'Best',F.best],...[7,14,30].map(w=>[w,w+' days',F.E[w]])].map(([w,l,e])=>`<button type="button" data-w="${w}" aria-pressed="${w===term||(!term&&!w)||(w===0&&term&&!F.E[term])}"${e?'':' disabled title="No call in your delta range"'}>${l}<b>${e&&(e.c||!w)?e.score:'–'}</b></button>`).join('');
+  $('terms').innerHTML=F.na?'':[[0,'Best',F.best],...Object.keys(Fit.TERMS).map(Number).map(w=>[w,w+' days',F.E[w]])].map(([w,l,e])=>`<button type="button" data-w="${w}" aria-pressed="${w===term||(!term&&!w)||(w===0&&term&&!F.E[term])}"${e?'':' disabled title="No call in your delta range"'}>${l}<b>${e&&(e.c||!w)?e.score:'–'}</b></button>`).join('');
   $('cats').innerHTML=catBars(view)+(x.etf?'<p class="mute">This is a fund, so company quality does not apply. The other categories are scaled up to 100.</p>':Fit.bank(x)&&FR.bankFcf?'<p class="mute">Free cash flow is not a useful measure for banks and insurers, so it is left out and the other company points are scaled up to match.</p>':'');
   const t=x.t,dd=(h,v)=>`<div><dt>${h}</dt><dd>${v}</dd></div>`,e=F.best.c||{};
   $('fdl').innerHTML=[['Stock price',usd(A.px)],['Cost of 100 shares',usd(A.px*100,0)],['Market value',x.cap?Fit.big(x.cap):'–'],['Implied volatility',pc(x.iv)],['Historical volatility, 1 month',pc(t.hv21)],['IV rank',x.ivr?.rank!=null?x.ivr.rank.toFixed(0):'–'],['IV percentile',x.ivr?x.ivr.pctl.toFixed(0):'–'],['Beta',t.beta==null?'–':t.beta.toFixed(2)],['RSI',t.rsi==null?'–':t.rsi.toFixed(0)],['Price trend',F.trend?.n||'–'],['Option liquidity',A.checks.liq.name],['Next earnings',x.er?nice(x.er)+(x.et?', '+esc(x.et):''):x.cal?'None listed in 60 days':'Unknown'],['Ex-dividend',x.div?nice(x.div.d):A.live?'None announced':'–']].map(z=>dd(...z)).join('');
