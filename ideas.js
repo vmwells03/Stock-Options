@@ -1,4 +1,4 @@
-// The math behind "Stocks to watch". No page or network code here, so it can be tested on its own.
+// The math behind "Find ideas". No page or network code here, so it can be tested on its own.
 const Ideas=(()=>{
 const DAY=864e5,mean=a=>a.reduce((x,y)=>x+y,0)/a.length,med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length?b.length%2?b[m]:(b[m-1]+b[m])/2:null};
 const shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slice(0,10),gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
