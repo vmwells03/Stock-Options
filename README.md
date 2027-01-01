@@ -1,14 +1,14 @@
 # Covered call check
 
-A small website with four pages: market news, a covered call idea finder, a covered call checker, and a tracker for your options.
+A small website that helps people who own 100 shares of a stock, or can buy them, judge covered calls. Pages: Home, Find ideas, Check a stock, My saved trades, Learn, and Account & data keys. It is built for laptop and desktop screens, and it never places a trade.
 
 ## Home
 
-Market prices, top stories, options news, your stocks and the day's biggest moves. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add. Without an account it is saved only in your browser. With an account it is also saved to your account, so it shows up wherever you sign in. The stock photos are in `photos/`.
+What the site does and where to start, then your watchlist, the day's biggest moves and the latest news. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add. Without an account, saved only in this browser. With an account, synced across devices. The stock photos are in `photos/`.
 
 ## Find ideas
 
-Scans every NYSE and Nasdaq stock that has options, narrows them down with your rules, and scores what is left out of 100 with the same rules as Check a stock (`fit.js`). The rules for which stocks can make the list can be changed on the page. Company figures come from SEC filings and earnings dates from Nasdaq, gathered on weekday mornings by `scripts/screen.mjs` onto the `screen` branch. Prices and options are read live with your own Alpaca keys. The math is in `ideas.js`. The page never places trades.
+Scans every NYSE and Nasdaq stock that has options, narrows them down with your rules, and scores what is left out of 100 with the same rules as Check a stock (`fit.js`). The rules for which stocks can make the list can be changed on the page. Company figures come from SEC filings and earnings dates from Nasdaq, gathered on weekday mornings by `scripts/screen.mjs` onto the `screen` branch. Prices and options are read with your own Alpaca keys and are delayed. Visitors without a key see a sample list of made-up companies from `sample.js`, scored with the same rules. The math is in `ideas.js`. The page never places trades.
 
 ## Check a stock
 
@@ -25,17 +25,17 @@ Apple (AAPL) works as an example without a key.
 
 Company descriptions come from Wikipedia and sectors from the S&P lists there or from Nasdaq's stock list. GitHub refreshes them every Sunday (`scripts/profiles.mjs`) and keeps them on the `profiles` branch.
 
-## My trades
+## My saved trades
 
-The **My trades** page tracks calls and puts you have sold, in Open and Closed tabs. Add trades on the page. Without an account, trades are saved only in your browser. With an account they are also saved to your account, so they show up wherever you sign in. Either way you can save and restore a backup file. Do not add backups to this repository.
+The **My saved trades** page tracks calls and puts you have sold, in Open and Closed tabs. Add trades on the page. Without an account, saved only in this browser. With an account, synced across devices. Either way you can save and restore a backup file. Do not add backups to this repository.
 
 ## Keep your keys out of this repository
 
-Type your keys into the page only. Without an account they are saved only in your browser. With an account they are also saved to your account, encrypted with your password before they leave the browser. Either way they are not part of these files. Never add them to a file here.
+Type your keys into the page only. Without an account, saved only in this browser. With an account, synced across devices, and encrypted with your password before they leave the browser. Either way they are not part of these files. Never add them to a file here.
 
 ## Good to know
 
-The score is explained on the page under "How the score works". It has not been backtested and does not predict results. Check live prices with your broker. This is not financial advice.
+The score is explained on the page under "How the score works". It has not been backtested and does not predict results. Check current prices with your broker. This is not financial advice.
 
 ## Accounts
 
