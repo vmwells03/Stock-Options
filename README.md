@@ -36,3 +36,7 @@ Type your keys into the page only. They are saved in your browser and are not pa
 ## Good to know
 
 The score is explained on the page under "How the score works". It has not been backtested and does not predict results. Check live prices with your broker. This is not financial advice.
+
+## Accounts
+
+Visitors can make an account with an email and password, so their trades, watchlist, scoring rules and data keys follow them to any device. Accounts run on Google Firebase (free Spark plan): Authentication with Email/Password, and one Firestore document per person. The code is in `account.js`. `firestore.rules` is the copy of the rules published in the Firebase console, and it is what stops people from reading each other's data. Data keys are encrypted in the browser with a key made from the person's password. The Firebase key and project name in `account.js` are public identifiers, not secrets. Everything still works without an account, saved in the browser only.

@@ -43,7 +43,7 @@ svg{display:block;width:100%;height:280px;touch-action:pan-y}svg text{font:13px 
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}[hidden]{display:none!important}
 td button{min-height:36px}
 nav{display:flex;flex-wrap:wrap;gap:4px}nav a{min-height:44px;display:flex;align-items:center;padding:0 12px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--ink)}
-body:not([data-view=check]) :is(.chk,#band),body:not([data-view=mine]) .mine,body:not([data-view=home]) .home,body:not([data-view=ideas]) .ideas,body:is([data-view=mine],[data-view=ideas]) #f{display:none!important}
+body:not([data-view=check]) :is(.chk,#band),body:not([data-view=mine]) .mine,body:not([data-view=home]) .home,body:not([data-view=ideas]) .ideas,body:not([data-view=acct]) #acct,body:is([data-view=mine],[data-view=ideas],[data-view=acct]) #f{display:none!important}
 h1 a{text-decoration:none}#tick{display:flex;gap:10px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}#tick>*{flex:none;display:flex;gap:8px;align-items:center;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid #3a4540;background:#0b0b10;color:#fff;font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}#tick .up{color:#3ecf8e}#tick .down{color:#ff8a78}
 .hh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;padding:22px 0 16px;border-top:1px solid var(--line)}.hh h2{font-size:clamp(30px,4.4vw,46px);margin:0}.hh p{margin:0}
 .front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.1fr);border-top:1px solid var(--line)}.front>*{padding:22px 24px}.front>*+*{border-left:1px solid var(--line)}.front>:first-child{padding-left:0}.front>:last-child{padding-right:0}.front h3{font:500 24px/1.15 "Space Grotesk",sans-serif;margin:0 0 12px}
@@ -72,11 +72,14 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 .sb{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.sb b{font-weight:600}.sb span{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.sb i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--up) var(--w),var(--soft) var(--w))}.sb small{grid-column:1/-1;color:var(--mute)}
 .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px;margin:0}.dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.dl dt{color:var(--mute)}.dl dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 34px}.gr h3{font-size:17px;margin:0 0 6px}.gr p{margin:0 0 8px;font-size:15px}
+body[data-me] .aout,body:not([data-me]) .ain{display:none}
+#acct form{display:grid;gap:14px;max-width:420px;margin:18px 0}#acct label{display:grid;gap:4px;font-size:14px}#acct input:not([type=checkbox]){width:100%}#acct .cb{display:flex;gap:10px;align-items:flex-start;font-size:16px}#acct .cb input{flex:none;width:20px;min-height:20px;margin-top:2px}#atabs{display:flex;gap:6px;margin-top:18px}#atabs button{background:none;color:var(--ink);border-color:var(--mute)}#atabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.say{font-weight:600}
+.steps{list-style:none;padding:0;margin:20px 0 0;max-width:760px}.steps>li{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px}.steps h3{font:500 22px/1.25 "Space Grotesk",sans-serif;margin:0}.steps>li.done h3::after{content:"Done";font:600 14px/1 Inter,sans-serif;color:var(--up);margin-left:12px;white-space:nowrap}.steps ol{padding-left:22px;margin:12px 0}.steps ol li{margin:12px 0}.steps ol li::marker{font-weight:600}
 </style></head><body>
-<header><div class="w"><h1><a href="#home">Covered call check</a></h1><nav aria-label="Pages"><a href="#home">Home</a><a href="#watch">Stocks to watch</a><a href="#check">Check a stock</a><a href="#my-options">My options</a></nav>
+<header><div class="w"><h1><a href="#home">Covered call check</a></h1><nav aria-label="Pages"><a href="#home">Home</a><a href="#watch">Stocks to watch</a><a href="#check">Check a stock</a><a href="#my-options">My options</a><a href="#account" id="navme" hidden>Sign in</a></nav>
 <form id="f"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Company name or ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form>
 <details id="keybox"><summary id="keysum">Add your free data key</summary>
-<p>Apple works as an example without a key. For every other stock, save one free data key. You only do this once in this browser, and every later search uses it.</p>
+<p>Apple works as an example without a key. For every other stock, save one free data key. <span class="aout">You only do this once in this browser, and every later search uses it.</span><span class="ain">You only do this once, and your account remembers it.</span></p>
 <div class="row"><label for="src">Data service</label><select id="src"><option value="alp">Alpaca, fresher prices</option><option value="md">MarketData.app, prices from the last close</option></select></div>
 <div id="pmd"><ol><li>Make a free account at <a href="https://www.marketdata.app/" target="_blank" rel="noopener">marketdata.app</a>.</li><li>Open <a href="https://www.marketdata.app/dashboard/" target="_blank" rel="noopener">your dashboard</a>, find Generate New Token, click Generate Token, then Copy. It is shown only once.</li><li>Paste it here. The free plan allows about 25 stock checks a day.</li></ol>
 <form id="mf" class="kf"><input id="mk" type="password" aria-label="MarketData.app API token" placeholder="API token" autocomplete="off"><button>Save token</button><button type="button" class="q" id="mx">Forget</button></form></div>
@@ -84,7 +87,7 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <li>Switch to the paper account, find API Keys, and generate a key. You get an Endpoint, a Key and a Secret. Ignore the Endpoint.</li>
 <li>Paste the Key in the first box and the Secret in the second. The secret is shown only once, so copy it before you close that page.</li></ol>
 <form id="kf" class="kf"><input id="k" type="password" aria-label="Alpaca paper API key ID" placeholder="Key ID" autocomplete="off"><input id="ks" type="password" aria-label="Alpaca paper API secret key" placeholder="Secret key" autocomplete="off"><button>Save keys</button><button type="button" class="q" id="kx">Forget</button></form><p id="kerr" role="alert" style="font-weight:600;margin-top:8px"></p></div>
-<p class="mute" style="margin-top:8px"><small>Keys are saved only in this browser and sent only to the service they belong to. Do not paste them into a chat.</small></p></details><p id="nokeep" role="alert" hidden><b>This browser did not keep your key.</b> It will work until you close or refresh this page. Private windows and some privacy settings do this, so use a normal window.</p></div></header>
+<p class="mute" style="margin-top:8px"><small><span class="aout">Keys are saved only in this browser and sent only to the service they belong to.</span><span class="ain">Keys are encrypted before they are saved to your account, and sent only to the service they belong to.</span> Do not paste them into a chat.</small></p></details><p id="nokeep" role="alert" hidden><b>This browser did not keep your key.</b> It will work until you close or refresh this page. Private windows and some privacy settings do this, so use a normal window.</p></div></header>
 <main>
 <div class="w home" id="homev"><div id="tick" role="group" aria-label="Market prices" hidden></div>
 <div class="hh"><h2 id="hd">Market news</h2><p class="mute" id="hs" role="status"></p></div>
@@ -123,7 +126,7 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <div class="row" style="margin-top:20px"><button id="madd">Add a trade</button><button class="q" id="mref">Refresh prices</button></div><p id="mmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section>
 <section><h2>Open now</h2><p class="mute">Click a trade to see its details. The amount is your option gain or loss so far.</p><div id="mopen"></div></section>
 <section id="mclosed"><h2>Closed trades</h2><p class="mute">For trades without a recorded ending, gains count the shares as sold at the strike, plus the premium. Trades you close here use the ending you pick.</p><div id="mbars"></div><div class="scroll"><table id="mtab"></table></div></section>
-<section><p class="mute"><small>Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can restore it here or on another device. Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p><div class="row"><button class="q" id="mexp">Save a backup</button><button class="q" id="mimp">Restore a backup</button><input type="file" id="mfile" accept=".csv" hidden aria-label="Backup file"></div><p id="bmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section></div>
+<section><p class="mute"><small><span class="aout">Your trades are saved only in this browser, not on GitHub or anywhere online. Save a backup now and then, because clearing your browsing data erases them. You can restore it here or on another device.</span><span class="ain">Your trades are saved to your account, so they show up wherever you sign in. Saving a backup now and then is still a good idea.</span> Stock and option prices are estimates, so check Fidelity before you trade. This is not financial or tax advice.</small></p><div class="row"><button class="q" id="mexp">Save a backup</button><button class="q" id="mimp">Restore a backup</button><input type="file" id="mfile" accept=".csv" hidden aria-label="Backup file"></div><p id="bmsg" role="status" style="font-weight:600;margin:8px 0 0"></p></section></div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <div class="w chk"><section id="cmp" hidden><h2>Stocks you have checked</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button class="q" id="clr">Clear list</button></div></section>
 <section><details><summary>How the score works</summary>
@@ -134,14 +137,32 @@ dialog{border:1px solid var(--mute);border-radius:8px;background:var(--bg);color
 <p><b>Held at medium.</b> Earnings come before the call expires, the bid-ask gap is over 15%, the trend is strongly bearish, or at least two recent headlines mention serious trouble such as fraud, an investigation or a cut forecast. The page finds these by keyword, so read them yourself.</p>
 <p><b>Missing numbers</b> earn no points and are listed. If the company figures, volatility or price history are missing, the page gives no rating.</p></details>
 <p class="mute" style="margin-top:14px"><small>With MarketData.app's free plan, all prices are from the last finished trading day. With Alpaca's free plan: stock trades from the IEX exchange, daily history from all exchanges, option prices from an indicative feed that estimates the real quotes, and open contracts from the prior day. The Apple example uses MarketData.app. Check live prices with your broker. For personal research only. This is not financial advice.</small></p></section></div>
+<div class="w" id="acct"><section style="border:0"><div id="aout"><h2 id="ahd">Create your account</h2><p>Your account keeps your own trades, watchlist, scoring rules and data keys, on any computer or phone you sign in from. Nobody else who uses this site can see them in it.</p>
+<div id="atabs" role="group" aria-label="Create an account or sign in"><button type="button" data-a="up">Create account</button><button type="button" data-a="in">Sign in</button></div>
+<form id="af"><label>Email<input id="ae" type="email" autocomplete="username" required maxlength="200"></label><label><span id="apl">Password</span><input id="ap" type="password" required minlength="8" maxlength="200" aria-describedby="aph"></label><small class="mute" id="aph">Use at least 8 characters, and not your Fidelity or Alpaca password.</small>
+<label class="cb" id="akb"><input type="checkbox" id="ak" checked><span id="akt"></span></label><button id="ago">Create account</button></form>
+<p id="amsg" class="say" role="status"></p><p><button type="button" class="q" id="areset">Forgot your password?</button></p></div>
+<div id="ain" hidden><h2 id="aw">Your account</h2><p id="awho"></p><p id="async" role="status" class="mute"></p><p id="alock" hidden><b>Add your Alpaca keys again.</b> They were locked with your old password, so they could not be opened after it changed. Your trades and watchlist are fine.</p>
+<ol class="steps"><li class="done"><h3>1. Create your account</h3></li>
+<li id="w2"><h3>2. Connect your free Alpaca account</h3><p id="w2ok" hidden>Your prices come from your own Alpaca keys. To replace them, open "Show the steps" below.</p><details id="w2d"><summary>Show the steps</summary>
+<p style="margin-top:12px">Alpaca supplies the stock and option prices. It is free, takes about 10 minutes, and needs no money or bank account. You do this once.</p>
+<ol><li><b>Make an Alpaca account.</b> Open <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">Alpaca's sign-up page</a>, enter your email and a new password, then click the link in the email they send you. If it says it cannot verify you are human, try another browser or another email address.</li>
+<li><b>Switch to paper trading.</b> Sign in to Alpaca and look at the account name in the top left corner. Choose the one that says Paper. Paper trading uses pretend money, so you can skip any questions about opening or funding a real account.</li>
+<li><b>Make your keys.</b> On that paper trading page, find API Keys and click the button to generate them. Alpaca shows an Endpoint, a Key and a Secret. Keep that page open, because the Secret is shown only once.</li>
+<li><b>Paste the two keys here.</b> You can ignore the Endpoint.<form id="akf"><label>Key (starts with PK)<input id="akk" type="password" autocomplete="off"></label><label>Secret (the longer one)<input id="aks" type="password" autocomplete="off"></label><button id="akgo">Test and save my keys</button></form></li></ol></details><p id="akmsg" class="say" role="status"></p></li>
+<li id="w3"><h3>3. Add your stocks</h3><p>Add stocks you are watching on the <a href="#home">home page</a>, and add trades you have made on <a href="#my-options">My options</a>.</p></li></ol>
+<div class="row"><button class="q" id="aoff">Sign out</button><button class="q" id="async2">Save now</button></div>
+<details style="margin-top:22px"><summary>Privacy and deleting your account</summary><p style="margin-top:12px">Your trades, watchlist and settings are stored with Google Firebase and sent over a secure connection. The person who runs this site can see them in its database. Your Alpaca keys are encrypted with your password before they leave your browser, so they cannot be read there. This browser also keeps a copy of everything while you are signed in, so sign out on a shared computer.</p>
+<form id="adel"><label>To delete your account and everything saved in it, type your password<input id="adp" type="password" autocomplete="current-password" required></label><button class="q">Delete my account</button></form></details><p id="amsg2" class="say" role="status"></p></div></section></div>
 </main>
 <script src="ideas.js"></script>
 <script src="fit.js"></script>
+<script src="account.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),API='https://api.marketdata.app/v1',DAY=864e5;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('ccc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ccc-'+k,JSON.stringify(v))}catch{}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ccc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ccc-'+k,JSON.stringify(v))}catch{}Account.changed(k)}};
 const etf=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),iso=t=>etf.format(new Date(t*1000));
 const nice=(d,y)=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})});
 const shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slice(0,10);
@@ -526,8 +547,9 @@ $('src').onchange=()=>{src=$('src').value;store.set('src',src);keyui();if(src===
 $('mf').onsubmit=e=>{e.preventDefault();const v=$('mk').value.replace(/[^\x21-\x7e]/g,'');if(!v)return;tok=v;store.set('mdtoken',tok);kept('mdtoken');src='md';store.set('src',src);$('mk').value='';$('keybox').open=false;keyui();reload()};
 $('mx').onclick=()=>{tok='';store.set('mdtoken','');keyui()};
 $('f').onsubmit=e=>{e.preventDefault();submit()};
-$('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('ks').value.trim();const why=/https?:|alpaca\.markets/i.test(id+secret)?'That includes the endpoint, which is a web address. The page does not need it. Paste only the Key and the Secret.':!id||!secret?'Both boxes are needed: the Key in the first and the Secret in the second.':/[^A-Za-z0-9+\/=_-]/.test(id+secret)?'There is a space or an unexpected character in there. Copy each part again.':id.length>secret.length?'These look swapped. The shorter Key goes in the first box and the longer Secret in the second.':/^AK/.test(id)?'That is a live account key. Switch to the paper account on Alpaca and generate a key there.':'';
-  $('kerr').textContent=why;if(why)return;keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('k').value=$('ks').value='';$('keybox').open=false;keyui();reload()};
+const keyWhy=(id,secret)=>/https?:|alpaca\.markets/i.test(id+secret)?'That includes the endpoint, which is a web address. The page does not need it. Paste only the Key and the Secret.':!id||!secret?'Both boxes are needed: the Key in the first and the Secret in the second.':/[^A-Za-z0-9+\/=_-]/.test(id+secret)?'There is a space or an unexpected character in there. Copy each part again.':id.length>secret.length?'These look swapped. The shorter Key goes in the first box and the longer Secret in the second.':/^AK/.test(id)?'That is a live account key. Switch to the paper account on Alpaca and generate a key there.':'';
+function saveKeys(id,secret){keys={id,secret};store.set('alpaca',keys);kept('alpaca');src='alp';store.set('src',src);loadBook(true);$('keybox').open=false;keyui();reload()}
+$('kf').onsubmit=e=>{e.preventDefault();const id=$('k').value.trim(),secret=$('ks').value.trim(),why=keyWhy(id,secret);$('kerr').textContent=why;if(why)return;$('k').value=$('ks').value='';saveKeys(id,secret)};
 $('kx').onclick=()=>{keys=null;if(document.body.dataset.view==='ideas')setTimeout(openIdeas);store.set('alpaca',null);keyui();H=null;homeAt=0;loadHome()};
 $('ex').onchange=calls;$('ivb').onclick=history;$('clr').onclick=()=>{store.set('list',[]);compare()};
 $('ct').onclick=e=>{const s=e.target.dataset?.s;if(s){check(s);scrollTo(0,0)}};
@@ -989,9 +1011,42 @@ $('terms').onclick=e=>{const b=e.target.closest('[data-w]');if(!b||b.disabled)re
 $('lims').onclick=e=>{if(e.target.id!=='nok'||!cur)return;store.set('newsok',{...store.get('newsok',{}),[cur.sym]:todayET()});cur.fx.newsOk=true;refit()};
 drawFitRules();
 
+// ---- Accounts. Signing in, saving and encrypting are in account.js.
+let atab=store.get('hadacct',false)?'in':'up',stale=false;
+const busyPage=()=>scanning||document.querySelector('dialog[open]')||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)&&document.activeElement.value;
+const many2=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function drawAcct(){
+  const me=Account.me,st=Account.state,on=me&&!me.expired;if(me)document.body.dataset.me='1';else delete document.body.dataset.me;
+  $('navme').hidden=!Account.ready();$('navme').textContent=on?'Account':'Sign in';$('aout').hidden=on;$('ain').hidden=!on;
+  if(!on){const up=atab==='up'&&!me,g=Account.guest();$('ahd').textContent=me?'Sign in again':up?'Create your account':'Sign in';$('atabs').hidden=!!me;$('atabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='up')===up));
+    $('ago').textContent=up?'Create account':'Sign in';$('aph').hidden=!up;$('ap').autocomplete=up?'new-password':'current-password';$('ap').minLength=up?8:1;if(me){$('ae').value=me.email;if(!$('amsg').textContent)$('amsg').textContent='Your sign-in ended, for example because the password changed. Your data is still in this browser.'}$('ae').readOnly=!!me;
+    $('akb').hidden=!g;if(g){const l=[g.trades&&many2(g.trades,'trade'),g.watch&&many2(g.watch,'watchlist stock'),g.keys&&'your data keys'].filter(Boolean);$('akt').textContent=`Add what is already in this browser to this account${l.length?` (${l.join(', ')})`:''}. Uncheck this if it belongs to someone else.`}return}
+  $('awho').innerHTML=`Signed in as <b>${esc(me.email)}</b>.`;$('async').textContent=st.err?`Not saved to your account yet. ${st.err} It will try again.`:st.at?`Everything is saved to your account as of ${new Date(st.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}.`:'Checking your account.';
+  const has=!!keys;$('alock').hidden=!st.locked||has;$('w2').className=has?'done':'';$('w2ok').hidden=!has;if(!has)$('w2d').open=true;$('w3').className=trades.length||watch.length?'done':'';
+}
+// Shows the newer copy after another device or tab changed something.
+async function pull(){if(!Account.me)return;const p=await Account.sync();if(p)stale=true;if(stale&&!busyPage())location.reload()}
+Account.onchange=()=>{if(document.body.dataset.view==='acct'||Account.me?.expired)drawAcct()};
+addEventListener('storage',e=>{if(e.key==='ccc-me'||Account.DATA.includes(e.key?.slice(4)))stale=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Account.sync();else if(stale&&!busyPage())location.reload();else if(Date.now()-Account.state.at>3e4)pull()});
+$('atabs').onclick=e=>{const a=e.target.dataset?.a;if(a){atab=a;$('amsg').textContent='';drawAcct()}};
+$('af').onsubmit=async e=>{e.preventDefault();const again=!!Account.me,up=atab==='up'&&!again,b=$('ago');b.disabled=true;$('amsg').textContent=up?'Creating your account.':'Signing in.';
+  try{await Account[up?'signUp':'signIn']($('ae').value.trim(),$('ap').value,!$('akb').hidden&&$('ak').checked)}catch(x){if(x.code!=='later'){$('amsg').textContent=x.message;if(x.code==='EMAIL_EXISTS'){atab='in';drawAcct()}b.disabled=false;return}}
+  store.set('hadacct',true);location.reload()};
+$('areset').onclick=async()=>{const m=$('ae').value.trim();if(!m||!$('ae').checkValidity()){$('amsg').textContent='Type your email address above, then click this again.';$('ae').focus();return}
+  try{await Account.reset(m);$('amsg').textContent=`If ${m} has an account, a link to choose a new password is on its way. Check your spam folder too. You will need to add your Alpaca keys again after changing it.`}catch(x){$('amsg').textContent=x.message}};
+$('aoff').onclick=async()=>{$('amsg2').textContent='Saving and signing out.';try{await Account.signOut()}catch(x){if(!confirm(x.message+' Sign out anyway and lose those changes?')){$('amsg2').textContent='You are still signed in.';return}await Account.signOut(true)}location.reload()};
+$('async2').onclick=()=>pull().then(drawAcct);
+$('adel').onsubmit=async e=>{e.preventDefault();if(!confirm('Delete your account, trades, watchlist and settings for good? This cannot be undone.'))return;$('amsg2').textContent='Deleting.';try{await Account.remove($('adp').value)}catch(x){$('amsg2').textContent=x.message;return}location.reload()};
+// Tries the keys on a real request before saving them.
+$('akf').onsubmit=async e=>{e.preventDefault();const id=$('akk').value.trim(),secret=$('aks').value.trim(),why=keyWhy(id,secret),say=m=>$('akmsg').textContent=m;if(why)return say(why);
+  const was=keys;$('akgo').disabled=true;say('Testing your keys with Alpaca.');keys={id,secret};
+  try{await alp('data','/v2/stocks/snapshots',{symbols:'AAPL',feed:'iex'})}catch(x){keys=was;say(x.message.replace(' above.',' here.'));return}finally{$('akgo').disabled=false}
+  $('akk').value=$('aks').value='';saveKeys(id,secret);$('w2d').open=false;say('Your keys work and are saved. Prices will now load on every page.');drawAcct()};
+
 let mineLoaded=false;
 function reload(){if(started)check(asked);if(mineLoaded)loadLive();homeAt=0;freshen();if(document.body.dataset.view==='ideas')openIdeas()}
-const VIEWS={'#watch':['ideas','Stocks to watch'],'#check':['check','Check a stock'],'#my-options':['mine','My options']};
+const VIEWS={'#watch':['ideas','Stocks to watch'],'#check':['check','Check a stock'],'#my-options':['mine','My options'],'#account':['acct','Account']};
 function route(){
   const[v,title]=VIEWS[location.hash]||['home','Market news'];document.body.dataset.view=v;document.title=title+' | Covered call check';
   document.querySelectorAll('nav a').forEach(a=>(VIEWS[a.hash]||['home'])[0]===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -999,10 +1054,11 @@ function route(){
   if(v==='check'&&!started)check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
   if(v==='home'){if(H)drawHome();freshen()}
   if(v==='ideas')openIdeas();
+  if(v==='acct')drawAcct();
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 const po=new ResizeObserver(()=>drawMine());po.observe($('mine'));
-route();keyui();loadBook().then(()=>{if(H)drawHome()});compare();
+drawAcct();route();keyui();pull();loadBook().then(()=>{if(H)drawHome()});compare();
 }
 </script></body></html>
