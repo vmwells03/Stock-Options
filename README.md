@@ -4,7 +4,7 @@ A small website with four pages: market news, a covered call idea finder, a cove
 
 ## Home
 
-Market prices, top stories, options news, your stocks and the day's biggest moves. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add and is saved only in your browser. The stock photos are in `photos/`.
+Market prices, top stories, options news, your stocks and the day's biggest moves. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add. Without an account it is saved only in your browser. With an account it is also saved to your account, so it shows up wherever you sign in. The stock photos are in `photos/`.
 
 ## Stocks to watch
 
@@ -27,11 +27,11 @@ Company descriptions come from Wikipedia and sectors from the S&P lists there or
 
 ## My options
 
-The **My options** page tracks calls and puts you have sold. Add trades on the page. Trades are saved only in your browser, and you can save and restore a backup file. Do not add backups to this repository.
+The **My options** page tracks calls and puts you have sold. Add trades on the page. Without an account, trades are saved only in your browser. With an account they are also saved to your account, so they show up wherever you sign in. Either way you can save and restore a backup file. Do not add backups to this repository.
 
 ## Keep your keys out of this repository
 
-Type your keys into the page only. They are saved in your browser and are not part of these files. Never add them to a file here.
+Type your keys into the page only. Without an account they are saved only in your browser. With an account they are also saved to your account, encrypted with your password before they leave the browser. Either way they are not part of these files. Never add them to a file here.
 
 ## Good to know
 
