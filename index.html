@@ -207,7 +207,9 @@ async function mdSource(sym){
   const date=iso(cj.t.at(-1)),sp=store.get('spy',null);
   const spy=!tok?null:sym==='SPY'?cj:sp?.date===date?sp.j:candles('SPY').then(j=>{if(j.s!=='ok')return null;const x={t:j.t,c:j.c};store.set('spy',{date:iso(j.t.at(-1)),j:x});return x}).catch(()=>null);
   const[rj,ch,sj]=await Promise.all([candles(sym,'&adjustdividends=false').catch(()=>null),chain(sym,date,'dte=4-100'),spy]);
-  return{cj,rj,spy:sj,rows:rows(ch)};
+  // The free example can have a newer stock price than option prices. Drop the extra days so both come from the same close.
+  const opt=rows(ch),on=opt[0]?.on,upTo=j=>{if(j?.s!=='ok'||!on)return j;const keep=j.t.map(t=>iso(t)<=on);return Object.fromEntries(Object.entries(j).map(([k,v])=>[k,Array.isArray(v)?v.filter((_,i)=>keep[i]):v]))};
+  return{cj:upTo(cj),rj:upTo(rj),spy:sj,rows:opt};
 }
 async function alp(host,path,q){
   if(!keys)throw Object.assign(Error('Only the AAPL example works without a key. A free Alpaca key unlocks every other stock.'),{key:1});
@@ -409,7 +411,7 @@ async function series(A,k){
   if(k==='1M'||k==='6M'||k==='1Y'){const from=monthsBack(A.date,k==='1M'?1:k==='6M'?6:12),pts=D.filter(x=>x.d>=from).map(x=>({t:noon(x.d),c:x.c}));return{pts,base:pts[0]?.c,note:'start of the period'}}
   let b=await rangeBars(A.sym,k);
   if(k==='All'){if(b.length)b[b.length-1]={t:noon(A.date),c:A.px};return{pts:b,base:b[0]?.c,note:'start of the period'}}
-  b=b.filter(x=>{const h=nyTime.format(x.t);return h>='09:30'&&h<'16:00'});
+  b=b.filter(x=>{const h=nyTime.format(x.t);return h>='09:30'&&h<'16:00'&&(A.live||day(x.t)<=A.date)});
   const days=[...new Set(b.map(x=>day(x.t)))].slice(k==='1D'?-1:-5),first=days[0];
   const pts=b.filter(x=>day(x.t)>=first),w=A.live?.priced,z=pts.at(-1);
   if(z&&w&&day(w)===day(z.t)&&w>z.t)pts.push({t:w,c:A.px});else if(z&&day(z.t)===A.date)z.c=A.px;
