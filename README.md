@@ -4,7 +4,7 @@ A small website that helps people who own 100 shares of a stock, or can buy them
 
 ## Home
 
-What the site does and where to start, then your watchlist, the day's biggest moves and the latest news. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add. Without an account, saved only in this browser. With an account, synced across devices. The stock photos are in `photos/`.
+What the site does and where to start, then your watchlist, the day's biggest moves and the latest news. GitHub gathers headlines from public news feeds four times a day (`scripts/news.mjs`, run by `.github/workflows/news.yml`) and keeps them on the `news` branch. Prices and Benzinga stories need free Alpaca keys and refresh every 5 minutes while the page is open. My watchlist holds the stocks you add. You can sort them into folders, and limit Find ideas to one folder. Without an account, saved only in this browser. With an account, synced across devices. The stock photos are in `photos/`.
 
 ## Find ideas
 

@@ -5,7 +5,7 @@ const Account=(()=>{
 const FB={key:'AIzaSyBll-HLPQQyh2F-xyfeCCRR_Q5_CK5TnfE',project:'covered-call-check-288e1'};
 const URLS={auth:'https://identitytoolkit.googleapis.com/v1',token:'https://securetoken.googleapis.com/v1/token',db:'https://firestore.googleapis.com/v1'};
 // Everything that belongs to a person. SECRET is encrypted in the browser before it is saved. Nothing else on the site is sent.
-const DATA=['trades','watch','fit','rules','list','src','horizon','range','newsok'],SECRET=['alpaca','mdtoken'],LISTS=['trades','watch'];
+const DATA=['trades','watch','folders','fit','rules','list','src','horizon','range','newsok'],SECRET=['alpaca','mdtoken'],LISTS=['trades','watch','folders'];
 const LS=localStorage,raw=k=>{try{return LS.getItem('ccc-'+k)}catch{return null}},put=(k,v)=>{try{v==null?LS.removeItem('ccc-'+k):LS.setItem('ccc-'+k,v)}catch{}},read=k=>{try{return JSON.parse(raw(k))}catch{return null}},write=(k,v)=>put(k,v==null?null:JSON.stringify(v));
 let me=read('me'),idt=null,idtEnd=0,aes=null,state={at:0,err:'',locked:false},tell=()=>{};
 const ready=()=>!!(FB.key&&FB.project),fail=(m,code)=>Object.assign(Error(m),{code});
@@ -39,7 +39,8 @@ const setSecret=s=>{const o=s?JSON.parse(s):{};for(const k of SECRET)write(k,o[k
 
 // ---- Saving. Three copies are compared: this browser, the account, and what both held last time (base).
 function merge(k,L,S,B,first){
-  if(L===S||S===B)return L;if(L===B)return S;
+  // A page opened before folders existed saves without them. That is not the same as deleting them.
+  if(k==='folders'&&S==null)return L;if(L===S||S===B)return L;if(L===B)return S;
   if(LISTS.includes(k))try{const l=JSON.parse(L)||[],s=JSON.parse(S)||[],b=JSON.parse(B)||[],id=x=>JSON.stringify(x),has=(a,x)=>a.some(y=>id(y)===id(x));
     return JSON.stringify([...s.filter(x=>!has(b,x)||has(l,x)),...l.filter(x=>!has(b,x)&&!has(s,x))])}catch{}
   return first&&S!=null?S:L;
