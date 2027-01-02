@@ -83,6 +83,7 @@ h3{font:500 22px/1.25 "Space Grotesk",sans-serif;margin:0 0 8px}.fold{border-top
 /* Find ideas keeps its green, yellow and red labels and green bars, as the site owner prefers. */
 #iw .tag{color:#0b0b10;border-color:transparent}#iw .tag.good{background:var(--good)}#iw .tag.mid{background:var(--mid)}#iw .tag.bad{background:var(--bad)}#iw .sb i{background:linear-gradient(90deg,var(--up) var(--w),var(--soft) var(--w))}#iw #ibar i{background:var(--up)}
 #wfold{margin:0 0 14px}main #wfold button{min-height:40px}#wfold button.link{border:0;padding:0 8px}.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;max-height:260px;overflow-y:auto}.ticks label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.ticks input{flex:none;width:20px;min-height:20px}
+#whyl{list-style:none;margin:0;padding:0;max-width:900px}#whyl>li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 28px;padding:18px 0;border-top:1px solid var(--line)}#whyl .wd b{display:block}#whyl .wn{margin-bottom:10px}#whyl .wn:last-child{margin-bottom:0}#whyl .wn a,#whyl .wn>b{font-weight:600}#whyl p{margin:2px 0 0}
 </style></head><body>
 <header><div class="w"><h1><a href="#home">Covered call check</a></h1><nav aria-label="Pages"><a href="#find-ideas">Find ideas</a><a href="#check">Check a stock</a><a href="#my-trades">My saved trades</a><a href="#learn">Learn</a></nav>
 <form id="f" role="search"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Search a ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go" class="q">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form><a href="#account" id="navme">Sign in</a></div></header>
@@ -122,7 +123,7 @@ h3{font:500 22px/1.25 "Space Grotesk",sans-serif;margin:0 0 8px}.fold{border-top
 <section id="perf"><h2 id="ph">Stock performance</h2><div class="perfnum"><span class="big" id="pp"></span><span id="pch"></span></div>
 <div class="row" id="rg" role="group" aria-label="Time range"></div>
 <div class="tip" id="ptip"></div><svg id="perfc" role="img" aria-label="Stock price over the chosen time range"></svg><dl id="pst"></dl></section>
-<section><h2>Other things to check</h2><p>These do not change the score.</p><ul class="f" id="flags"></ul>
+<section id="notes"><h2>Notes</h2><p>These do not change the score.</p><div id="whysec" hidden><h3 id="whyh"></h3><p id="whyp" role="status"></p><ol id="whyl"></ol><p class="mute" id="whyn"></p></div><h3 id="flagh" hidden>More about this stock</h3><ul class="f" id="flags"></ul>
 <div id="news" style="margin-top:24px" hidden><b>Latest headlines</b><ul id="nl" style="margin:6px 0 0;padding-left:20px"></ul></div><div style="margin-top:24px"><b>Check these yourself before you trade.</b> <span class="mute">Earnings dates can move, and company figures come from the latest filing, which can be months old.</span><div class="row" id="links"></div></div></section>
 <section class="two"><div><h2>Trend against its averages, past year</h2><p id="trendtxt"></p><div class="key"><span><i style="background:var(--price)"></i>Price</span><span><i style="background:var(--m50)"></i>50-day average</span><span><i style="background:var(--m200)"></i>200-day average</span></div><svg id="pc" role="img" aria-label="Price with 50-day and 200-day averages"></svg><div class="tip mute" id="pt">Hover or tap the chart for values.</div></div>
 <div><h2>Implied volatility</h2><p id="ivtxt"></p><div class="row"><button class="q" id="ivb">Compare with the past year</button></div><svg id="ic" role="img" aria-label="Implied volatility by expiration"></svg><div class="tip mute" id="it"></div></div></section>
@@ -303,15 +304,15 @@ function analyze(sym,cj,rj,ch,spy,live){
   const A={sym,d,c,s50,s200,px,date:d[n-1],n,live,flags:[],checks:{}};
   const flag=(lv,t,x)=>A.flags.push({lv,t,x});
   A.hv=n>22?sd(R.slice(-21))*Math.sqrt(252):null;A.hvs=n>60?R.map((_,i)=>i<20?null:sd(R.slice(i-20,i+1))*Math.sqrt(252)).filter(x=>x!=null):null;A.hi=Math.max(...cj.h);A.lo=Math.min(...cj.l);A.dd=1-px/A.hi;
-  A.r3=n>63?px/c[n-64]-1:null;A.r12=px/c[0]-1;A.beta=spy?beta(d,c,spy.t.map(iso),spy.c):null;
+  A.r3=n>63?px/c[n-64]-1:null;A.r12=px/c[0]-1;A.beta=spy?beta(d,c,spy.t.map(iso),spy.c):null;A.spyC=spy?Object.fromEntries(spy.c.map((v,i)=>[iso(spy.t[i]),i?v/spy.c[i-1]-1:null])):{};
   const spot=ch[0]?.spot||px;A.spot=spot;A.on=ch[0]?.on||A.date;
   // trend
   let T='mid',tn='Sideways or mixed';
   if(a200&&px>a50&&a50>a200){T='good';tn='Uptrend'}else if(a200&&px<a200&&a50<a200){T='bad';tn='Downtrend'}else if(!a200){tn='Too new to judge'}
   A.checks.trend={lv:T,name:tn};
   if(T==='bad')flag('bad','The stock is in a downtrend',`It is below its 200-day average of ${usd(a200)}. Call income rarely makes up for a stock that keeps falling.`);
-  if(A.dd>=.35)flag('bad',`Down ${pct(A.dd)} from its high of the past year`,'A fall this large usually has a reason. Find out what it is first.');
-  else if(A.dd>=.2)flag('mid',`Down ${pct(A.dd)} from its high of the past year`,'Check whether the cause is over.');
+  if(A.dd>=.35)flag('bad',`Down ${pct(A.dd)} from its high of the past year`,'');
+  else if(A.dd>=.2)flag('mid',`Down ${pct(A.dd)} from its high of the past year`,'');
   if(A.r3>=.3)flag('mid',`Up ${pct(A.r3)} in three months`,'A fast riser can shoot past your strike, and you would miss the gain above it.');
   const big=R.map((x,i)=>({x:Math.exp(x)-1,d:d[i+1]})).filter(x=>Math.abs(x.x)>=.08);
   if(big.length){const w=big.reduce((a,b)=>Math.abs(b.x)>Math.abs(a.x)?b:a);flag('mid',`${big.length} one-day ${big.length>1?'moves':'move'} of 8% or more this year`,`The largest was ${w.x>0?'up':'down'} ${pct(Math.abs(w.x))} on ${nice(w.d,1)}. A sudden drop can wipe out many months of call income.`)}
@@ -356,7 +357,7 @@ function analyze(sym,cj,rj,ch,spy,live){
     if(soon&&A.best){if(soon.d<=A.best)flag('note',`Goes ex-dividend on ${nice(soon.d)}`,`It pays ${usd(soon.amt)} a share. If your call is in the money the day before, the buyer may take your shares early to collect it.`)}
     else if(A.div.next&&A.best&&A.div.next>A.date&&A.div.next<=shift(A.best,7))flag('note',`Dividend likely around ${nice(A.div.next)}`,`The last one was about ${usd(A.div.list.at(-1).amt)} a share. If your call is in the money the day before, the buyer may take your shares early to collect it.`)}
   const bn=(live?.news||[]).filter(x=>/lawsuit|probe|investigat|subpoena|fraud|bankrupt|restat|recall|delist|short.seller|downgrade|cuts? (guidance|outlook|forecast)|offering|merger|acqui|takeover|buyout/i.test(x.headline));
-  if(bn.length)flag('note',`${bn.length} recent ${bn.length>1?'headlines':'headline'} to read first`,'Picked by keyword from the past three weeks, for example: '+bn[0].headline);
+  A.picked=bn;if(bn.length)flag('note',`${bn.length} recent ${bn.length>1?'headlines':'headline'} about possible trouble or a deal`,`Picked by keyword from the past three weeks. ${bn.length>5?'The newest 5 are':bn.length>1?'They are':'It is'} at the top of the list below.`);
   // Split-adjusted daily closes for the graph. The trend checks above use closes adjusted for dividends too.
   const D=rj?.s==='ok'?rj:cj;A.daily=D.t.map((t,i)=>({d:iso(t),c:D.c[i]}));if(A.daily.at(-1).d===A.date)A.daily.at(-1).c=px;else if(A.daily.at(-1).d<A.date)A.daily.push({d:A.date,c:px});
   A.yhi=Math.max(px,...D.h);A.ylo=Math.min(px,...D.l);const vs=cj.v.filter(x=>x!=null).slice(-20);
@@ -376,16 +377,57 @@ function show(A){
   const nm=book.find(e=>e.s===A.sym)?.n;$('who').textContent=`${usd(A.px)} a share ${A.live?.priced?'as of '+clock(A.live.priced):'at the close on '+nice(A.date,1)}. 100 shares cost ${usd(A.px*100,0)}.`;
   $('cstamp').textContent=(A.live?`Delayed Alpaca data as of ${clock(A.live.qt||A.live.priced||Date.parse(A.date+'T21:00:00Z'))}. Option prices are estimates.`:`${tok?'':'Free example. '}Delayed MarketData.app data as of the ${nice(A.on,1)} close.`)+' Check your broker before you trade.';
   drawFit();
-  $('flags').innerHTML=A.flags.length?A.flags.map(f=>`<li><span class="tag ${f.lv}">${{mid:'Watch',note:'Note'}[f.lv]}</span><b>${esc(f.t)}</b>${esc(f.x)}</li>`).join(''):'<li><span class="tag good">Clear</span><b>None found in the price or option data</b></li>';
+  // The fall gets its own part of the notes, with reasons, so it is not listed twice. A slow slide has no single day to explain.
+  const why=whyDays(A),notes=A.flags.filter(f=>!(why.days.length&&/^Down /.test(f.t))).map(f=>/^Down /.test(f.t)?{...f,x:'It slid gradually. No single day since its high fell 2.5% or more, so no one headline explains it.'}:f);
+  $('flagh').hidden=!(why.days.length&&notes.length);
+  $('flags').innerHTML=notes.map(f=>`<li><b>${esc(f.t)}</b>${esc(f.x)}</li>`).join('')||(why.days.length?'':'<li>Nothing stood out in the price or option data.</li>');
+  whyMoved(A);
   const S=encodeURIComponent(A.sym),l=A.sym.toLowerCase();
   $('links').innerHTML=[['Earnings date',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/earnings`],['Dividend dates',`https://www.nasdaq.com/market-activity/stocks/${encodeURIComponent(l)}/dividend-history`],['News and financials',`https://finance.yahoo.com/quote/${S}`],['Company filings',`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${S}&type=8-K`]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
-  const N=(A.live?.news||[]).slice(0,5);$('news').hidden=!N.length;$('nl').innerHTML=N.map(x=>`<li>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>`:esc(x.headline)} <span class="mute">${esc(nice(iso(Date.parse(x.created_at)/1000)))}</span></li>`).join('');
+  const N=[...new Set([...(A.picked||[]).slice(0,5),...(A.live?.news||[])])].slice(0,Math.max(5,Math.min(8,(A.picked||[]).length+3)));$('news').hidden=!N.length;$('nl').innerHTML=N.map(x=>`<li>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>`:esc(x.headline)} <span class="mute">${esc(nice(iso(Date.parse(x.created_at)/1000)))}</span></li>`).join('');
   const big=v=>v==null?'–':v>=1e9?(v/1e9).toFixed(1)+' billion':v>=1e6?(v/1e6).toFixed(1)+' million':num(v),q=A.day,u=x=>x==null?'–':usd(x);
   $('ph').textContent=`${nm||A.sym} stock performance`;$('pst').innerHTML=[['Open',u(q.o)],['Previous close',u(q.prev)],['Day high',u(q.h)],['Day low',u(q.l)],['52-week high',u(A.yhi)],['52-week low',u(A.ylo)],['20-day average volume',big(q.v)],['Beta',A.beta==null?'–':A.beta.toFixed(2)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');perf();about(A.sym,nm);
   const a=A.s50.at(-1),b=A.s200.at(-1);
   $('trendtxt').textContent=`${usd(A.px)} now, between a low of ${usd(A.lo)} and a high of ${usd(A.hi)}.`+(a?` The 50-day average is ${usd(a)}`+(b?` and the 200-day is ${usd(b)}.`:'.'):'');
   $('ivb').hidden=!A.iv||!!A.live;$('ivb').disabled=false;$('ivb').textContent='Compare with the past year'+(tok?' (uses about 12 of 100 daily credits)':'');
   A.hist=A.live?null:store.get('iv-'+A.sym+A.date,null);draw();
+}
+// ---- Why the stock moved. Finds the days it moved most, then the headlines from those days that best explain the move.
+// The reasons are other people's headlines, never the page's own guess. With no clear headline it says so.
+const CAUSE=/\b(earnings|results|revenue|sales|guidance|outlook|forecast|probes?|investigat\w*|lawsuits?|sues?|sued|resign\w*|steps down|ousted|ceo|cfo|affair|scandal|tariffs?|export|sanctions?|bans?|banned|curbs?|downgrades?d?|recalls?|offering|fraud|short.?seller|report|misses|missed|beats?|cuts?|layoffs?|fda|trial|antitrust|regulators?|delays?|acqui\w+|merger|deal|contract|competition|rival|chips?|ai|fed|rates?|inflation|recession|selloff|sell-off)\b/gi,
+  NOTWHY=/stocks moving|movers|top \d+|\d+ stocks|price target|analyst ratings|unusual|options? activity|whale|if (you|i) (had )?invested|invested \$|law (firm|offices)|deadline|shareholder alert|investor alert|class action|rosen|pomerantz|benzinga's|market clubhouse|\b(buy|sell) (now|it)\b|prediction/i,
+  FELL=/\b(fall(s|ing)?|fell|drop(s|ped|ping)?|down|lower|plunge\w*|slump\w*|tumbl\w+|slid\w*|sink\w*|sank|crash\w*|plummet\w*|sell-?off|loses?|lost|wip(es|ed)|decline\w*|dip\w*|slips?)\b/i,ROSE=/\b(rise|rises|rising|rose|jump\w*|surg\w+|soar\w*|higher|up|gain\w*|rall(y|ies|ied)|climb\w*|pop(s|ped)?|spik\w+|rebound\w*|leaps?)\b/i;
+const whySeen=new Map();
+function whyPick(list,sym,nm,x){
+  const first=plain(nm||'').split(' ')[0],seen=new Set();
+  const l=list.map(n=>{const h=text(n.headline),sum=text(n.summary),both=' '+plain(h)+' ',mine=(first.length>2&&both.includes(' '+first))||both.includes(' '+sym.toLowerCase()+' ')||new RegExp('\\b'+sym.replace('.','\\.')+'\\b').test(h);
+    const causes=new Set((h.match(CAUSE)||[]).map(z=>z.toLowerCase())).size,sumWhy=!/need to know|what's going on|what is going on|what's happening/i.test(sum)&&(FELL.test(sum)||ROSE.test(sum)),way=x<0?FELL:ROSE,other=x<0?ROSE:FELL;
+    let s=0;if(!mine)s-=8;if(way.test(h))s+=5;else if(other.test(h))s-=3;if(/\b(after|amid|as|on|following|over|because|due to)\b/i.test(h))s+=1;s+=Math.min(3,causes)*2;if(/\b(stock|shares)\b/i.test(h))s+=1;if(sum&&sumWhy)s+=1;if(NOTWHY.test(h))s-=9;if((n.symbols||[]).length>6)s-=4;
+    return{s,h,sum,u:/^https:\/\//.test(n.url)?n.url:'',k:plain(h)}}).filter(n=>n.h&&n.s>=3&&!seen.has(n.k)&&seen.add(n.k)).sort((a,b)=>b.s-a.s),out=[];
+  // Two headlines at most, and not the same story told twice.
+  const words=k=>new Set(k.split(' ').filter(w=>w.length>3));for(const n of l){const w=words(n.k);if(out.some(o=>{const v=words(o.k);return[...w].filter(z=>v.has(z)).length>=Math.min(w.size,v.size)*.6}))continue;out.push(n);if(out.length===2)break}
+  return out;
+}
+function whyDays(A){
+  const d=A.d,c=A.c,mv=c.map((v,i)=>({i,d:d[i],x:i?v/c[i-1]-1:0})).slice(1),top=c.indexOf(Math.max(...c)),down=A.dd>=.15;
+  const falls=mv.filter(m=>m.i>top&&m.x<=-.025).sort((a,b)=>a.x-b.x).slice(0,4),jump=mv.filter(m=>m.x>=.08).sort((a,b)=>b.x-a.x)[0],big=mv.filter(m=>Math.abs(m.x)>=.08).sort((a,b)=>Math.abs(b.x)-Math.abs(a.x)).slice(0,3);
+  return{down:down&&falls.length>0,jump,days:(down?falls.length?[...falls,...(jump?[jump]:[])]:[]:big).sort((a,b)=>a.i-b.i)};
+}
+async function whyMoved(A){
+  const{days,down,jump}=whyDays(A),d=A.d;$('whysec').hidden=!days.length;if(!days.length)return;
+  const nm=book.find(e=>e.s===A.sym)?.n||A.fx?.n||'',spy=A.spyC||{},state=new Map();
+  $('whyh').textContent=down?`Why the stock is down ${pct(A.dd)}`:'Why the stock made its biggest moves';
+  const draw=busy=>{if(cur!==A)return;
+    $('whyp').textContent=(down?`These are the days it fell most since its high of the past year${jump?', plus its biggest jump':''}`:'These are its biggest one-day moves of the past year')+(keys&&A.live?', with the headlines that best explain them.':'.')+(busy?' Looking up the news from those days.':'');
+    $('whyl').innerHTML=days.map(m=>{const n=state.get(m.d),p=spy[m.d],mk=p!=null&&Math.sign(p)===Math.sign(m.x)&&Math.abs(p)>=.015?`The whole market ${p<0?'fell':'rose'} ${pct(Math.abs(p),1)} that day, which likely explains part of it.`:'';
+      const found=n?.length?n.map(z=>`<div class="wn">${z.u?`<a href="${esc(z.u)}" target="_blank" rel="noopener">${esc(z.h)}</a>`:`<b>${esc(z.h)}</b>`}${z.sum&&plain(z.sum)!==z.k?`<p class="mute">${esc(cut(z.sum,220))}</p>`:''}</div>`).join(''):'';
+      const none=found||busy&&n===undefined?'':!keys||!A.live?(mk?'':'<p class="mute">Headlines need a free data key.</p>'):n===null?'<p class="mute">The news for this day could not be loaded.</p>':mk?'':'<p class="mute">No headline that day clearly explained the move.</p>';
+      return`<li><div class="wd"><b>${nice(m.d,1)}</b><span class="${m.x<0?'down':'up'}">${m.x<0?'Fell':'Rose'} ${pct(Math.abs(m.x),1)}</span></div><div>${found||(busy&&n===undefined?'<p class="mute">Looking up the news.</p>':'')}${mk?`<p>${mk}</p>`:''}${none}</div></li>`}).join('');
+    $('whyn').textContent=keys&&A.live?'Headlines are from Benzinga, through Alpaca, picked by keyword from the day of each move and the evening before. They are the likely reasons, not proof, and a slow slide can have causes that are not listed here.':''};
+  const look=!!(keys&&A.live);draw(look);if(!look)return;
+  await Promise.all(days.map(async m=>{const k=A.sym+m.d;
+    if(!whySeen.has(k))try{const l=[];await pages('data','/v1beta1/news',{symbols:A.sym,limit:50,sort:'desc',start:d[m.i-1]+'T20:00:00Z',end:new Date(Math.min(Date.now(),Date.parse(shift(m.d,1)+'T04:00:00Z'))).toISOString()},j=>l.push(...(j.news||[])),4);whySeen.set(k,whyPick(l,A.sym,nm,m.x))}catch{state.set(m.d,null);return}
+    state.set(m.d,whySeen.get(k));draw(true)}));draw(false);
 }
 // Company descriptions and sectors, gathered weekly by scripts/profiles.mjs onto the repository's "profiles" branch.
 const PROFILES='https://raw.githubusercontent.com/vmwells03/Stock-Options/profiles/profiles/',profs=new Map();
