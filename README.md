@@ -1,4 +1,4 @@
-# Covered call check
+# Launchpad
 
 A small website that helps people who own 100 shares of a stock, or can buy them, judge covered calls. Pages: Home, Find ideas, Check a stock, My saved trades, Learn, and Account & data keys. It is built for laptop and desktop screens, and it never places a trade.
 

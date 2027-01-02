@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Covered call check</title>
+<title>Launchpad</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#575b63,#a3b3aa);--line:light-dark(#d9dcdf,#26382e);--soft:light-dark(#f3f5f4,#102118);
@@ -85,7 +85,7 @@ h3{font:500 22px/1.25 "Space Grotesk",sans-serif;margin:0 0 8px}.fold{border-top
 #wfold{margin:0 0 14px}main #wfold button{min-height:40px}#wfold button.link{border:0;padding:0 8px}.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;max-height:260px;overflow-y:auto}.ticks label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.ticks input{flex:none;width:20px;min-height:20px}
 #whyl{list-style:none;margin:0;padding:0;max-width:900px}#whyl>li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 28px;padding:18px 0;border-top:1px solid var(--line)}#whyl .wd b{display:block}#whyl .wn{margin-bottom:10px}#whyl .wn:last-child{margin-bottom:0}#whyl .wn a,#whyl .wn>b{font-weight:600}#whyl p{margin:2px 0 0}
 </style></head><body>
-<header><div class="w"><h1><a href="#home">Covered call check</a></h1><nav aria-label="Pages"><a href="#find-ideas">Find ideas</a><a href="#check">Check a stock</a><a href="#my-trades">My saved trades</a><a href="#learn">Learn</a></nav>
+<header><div class="w"><h1><a href="#home">Launchpad</a></h1><nav aria-label="Pages"><a href="#find-ideas">Find ideas</a><a href="#check">Check a stock</a><a href="#my-trades">My saved trades</a><a href="#learn">Learn</a></nav>
 <form id="f" role="search"><input id="t" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Company name or stock ticker" placeholder="Search a ticker" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button id="go" class="q">Check</button><ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul></form><a href="#account" id="navme">Sign in</a></div></header>
 <main>
 <div class="w home" id="homev">
@@ -1138,7 +1138,7 @@ const busyPage=()=>scanning||document.querySelector('dialog[open]')||/^(INPUT|SE
 const many2=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function drawAcct(){
   const me=Account.me,st=Account.state,on=me&&!me.expired;if(me)document.body.dataset.me='1';else delete document.body.dataset.me;
-  $('navme').hidden=!Account.ready();$('navme').textContent=on?'Account & data keys':'Sign in';if(document.body.dataset.view==='acct')document.title=$('navme').textContent+' | Covered call check';$('aintro').textContent=atab==='up'&&!me?'An account keeps your trades, watchlist, scoring rules and data key together. Without an account, saved only in this browser. With an account, synced across devices.':'Sign in to see your saved trades, watchlist and data key on this device.';$('aout').hidden=on;$('ain').hidden=!on;
+  $('navme').hidden=!Account.ready();$('navme').textContent=on?'Account & data keys':'Sign in';if(document.body.dataset.view==='acct')document.title=$('navme').textContent+' | Launchpad';$('aintro').textContent=atab==='up'&&!me?'An account keeps your trades, watchlist, scoring rules and data key together. Without an account, saved only in this browser. With an account, synced across devices.':'Sign in to see your saved trades, watchlist and data key on this device.';$('aout').hidden=on;$('ain').hidden=!on;
   if(!on){const up=atab==='up'&&!me,g=Account.guest();$('ahd').textContent=up?'Create account':'Sign in';$('atabs').hidden=!!me;$('atq').textContent=up?'Already have an account?':'New here?';$('atabs').querySelectorAll('button').forEach(b=>b.hidden=(b.dataset.a==='up')===up);$('areset').parentNode.hidden=up;
     $('ago').textContent=up?'Create account':'Sign in';$('aph').hidden=!up;$('ap').autocomplete=up?'new-password':'current-password';$('ap').minLength=up?8:1;if(me){$('ae').value=me.email;if(!$('amsg').textContent)$('amsg').textContent='Your sign-in ended, for example because the password changed. Your data is still in this browser.'}$('ae').readOnly=!!me;
     $('akb').hidden=!g;if(g){const l=[g.trades&&many2(g.trades,'trade'),g.watch&&many2(g.watch,'watchlist stock'),g.keys&&'your data keys'].filter(Boolean);$('akt').textContent=`Add what is already in this browser to this account${l.length?` (${l.join(', ')})`:''}. Uncheck this if it belongs to someone else.`}return}
@@ -1163,7 +1163,7 @@ let mineLoaded=false;
 function reload(){if(started)check(asked);if(mineLoaded)loadLive();homeAt=0;freshen();if(document.body.dataset.view==='ideas')openIdeas()}
 const VIEWS={'#find-ideas':['ideas','Find ideas'],'#watch':['ideas','Find ideas'],'#check':['check','Check a stock'],'#my-trades':['mine','My saved trades'],'#my-options':['mine','My saved trades'],'#learn':['learn','Learn'],'#account':['acct','Sign in']};
 function route(){
-  const[v,title]=VIEWS[location.hash]||['home','Find covered calls worth selling'];foldAll();if(v==='acct')atab='in';document.body.dataset.view=v;document.title=title+' | Covered call check';
+  const[v,title]=VIEWS[location.hash]||['home','Find covered calls worth selling'];foldAll();if(v==='acct')atab='in';document.body.dataset.view=v;document.title=title+' | Launchpad';
   document.querySelectorAll('header nav a,#navme').forEach(a=>(VIEWS[a.hash]||['home'])[0]===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v==='mine'&&!mineLoaded){mineLoaded=true;mine();loadLive()}
   if(v==='check'&&!started)check((src==='alp'?keys:tok)&&store.get('list',[])[0]?.s||'AAPL');
